@@ -1,6 +1,9 @@
 const CACHE_NAME = 'retail-share-cache-v1';
 
 self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html']))
+  );
   self.skipWaiting();
 });
 
@@ -11,13 +14,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Intercepta el envío POST cuando se comparte un archivo desde Android
   if (event.request.method === 'POST' && (url.pathname.endsWith('index.html') || url.pathname.endsWith('/'))) {
     event.respondWith((async () => {
       try {
         const formData = await event.request.formData();
         const file = formData.get('archivo_excel');
-
         if (file) {
           const cache = await caches.open(CACHE_NAME);
           const headers = new Headers({
@@ -27,10 +28,16 @@ self.addEventListener('fetch', (event) => {
           await cache.put('/shared-excel-pending', new Response(file, { headers }));
         }
       } catch (err) {
-        console.error('Error procesando archivo compartido en SW:', err);
+        console.error(err);
       }
       return Response.redirect('./index.html?shared=1', 303);
     })());
     return;
+  }
+
+  if (event.request.method === 'GET' && (url.pathname.endsWith('index.html') || url.pathname.endsWith('/'))) {
+    event.respondWith(
+      caches.match('./index.html').then((cached) => cached || fetch(event.request))
+    );
   }
 });
