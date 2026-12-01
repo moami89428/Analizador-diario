@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -703,4 +704,1360 @@
       body:not(.printing-vintegral) td {
         padding: 2.5pt 4pt !important;
       }
-      body:not(.printing-vinte
+      body:not(.printing-vintegral) .depto-card {
+        padding: 7pt 9pt !important;
+        margin-bottom: 7pt !important;
+        page-break-inside: avoid !important;
+      }
+      body:not(.printing-vintegral) .depto-header {
+        margin-bottom: 4pt !important;
+      }
+      body:not(.printing-vintegral) .depto-name {
+        font-size: 9.5pt !important;
+      }
+      body:not(.printing-vintegral) .depto-kpis {
+        font-size: 8pt !important;
+      }
+      body:not(.printing-vintegral) .sub-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8pt !important;
+      }
+      body:not(.printing-vintegral) .sub-box h4 {
+        font-size: 7.5pt !important;
+        margin-bottom: 3pt !important;
+      }
+      body:not(.printing-vintegral) .repo-alert-box {
+        padding: 3pt 6pt !important;
+        margin-bottom: 4pt !important;
+        font-size: 7.5pt !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div>
+      <h1>Analizador Comercial — Cauquenes</h1>
+      <p id="subtituloVista">Selecciona tu archivo Excel para generar las tablas de gestión</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div id="dropZone" class="drop-zone">
+      <div class="drop-info">
+        <span class="drop-title" id="dropTitle">Arrastra tu archivo Excel aquí (.xls o .xlsx)</span>
+        <span class="drop-sub" id="dropSub">O haz clic en el botón para seleccionarlo desde tu dispositivo</span>
+      </div>
+      <button type="button" class="btn-select">Seleccionar archivo</button>
+      <input type="file" id="excelInput" accept=".xls,.xlsx" style="display:none;" />
+    </div>
+    <div class="action-btns">
+      <button id="btnPrint" class="btn btn-print" disabled>Imprimir</button>
+      <button id="btnJpg" class="btn btn-jpg" disabled>Compartir JPG</button>
+      <button id="btnPdf" class="btn btn-pdf" disabled>Descargar PDF</button>
+    </div>
+  </div>
+
+  <div id="output" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" data-vista="vista5">Vista 5 • Comparativo Día a Día</button>
+      <button class="tab-btn" data-vista="vista6">Vista 6 • Acumulado Mes vs Año Ant.</button>
+      <button class="tab-btn" data-vista="vintegral">Vintegral • Cajas, Vendedores y Meta</button>
+    </div>
+
+    <!-- Formulario editable solo visible en Vintegral (no se imprime en PDF) -->
+    <div id="viMetaControls" class="meta-form-card" style="display:none;">
+      <div class="meta-form-title">Configurar Cuadro de Meta Diaria para el PDF</div>
+      <div class="meta-grid-inputs">
+        <div class="field-group">
+          <label>Fecha Meta (Ej: 24-11)</label>
+          <input type="text" id="inMetaFecha" placeholder="24-11" />
+        </div>
+        <div class="field-group">
+          <label>Monto Meta ($)</label>
+          <input type="text" id="inMetaMonto" placeholder="$6.500.000" />
+        </div>
+        <div class="field-group">
+          <label>Meta Captaciones (N°)</label>
+          <input type="number" id="inMetaCapt" value="8" placeholder="8" />
+        </div>
+        <div class="field-group">
+          <label>% A Crédito (N°)</label>
+          <input type="number" id="inMetaCred" value="30" placeholder="30" />
+        </div>
+        <div class="field-group">
+          <label>% De Evaluación (N°)</label>
+          <input type="number" id="inMetaEval" value="10" placeholder="10" />
+        </div>
+        <div class="field-group">
+          <label>% Cuota Liviana 5 y 8+ (N°)</label>
+          <input type="number" id="inMetaCuota" value="50" placeholder="50" />
+        </div>
+      </div>
+      <div class="meta-grid-inputs" style="grid-template-columns: 1fr 1.5fr; margin-bottom:0;">
+        <div class="field-group">
+          <label>Texto Cupón</label>
+          <input type="text" id="inMetaCupon" value="INCENTIVAR USO CUPÓN DE DESCUENTO" />
+        </div>
+        <div class="field-group">
+          <label>Mensaje adicional abajo (Opcional)</label>
+          <input type="text" id="inMetaMensaje" placeholder="Escribe aquí un mensaje o foco del día..." />
+        </div>
+      </div>
+    </div>
+
+    <div id="reportArea">
+      <!-- Contenedor Vista 5 y Vista 6 -->
+      <div id="viewEvolutivo">
+        <div class="section">
+          <div class="section-title">
+            <span id="tituloResumen">1. Resumen General de Tienda</span>
+            <span id="fechaComparativa" class="badge badge-base"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Indicador</th>
+                  <th>Actual</th>
+                  <th>Anterior</th>
+                  <th>Diferencia</th>
+                  <th>Variación %</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tblResumen"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <span>2. Top Departamentos con Peor Desempeño (Caídas)</span>
+            <span class="badge badge-alert">Ordenado por mayor pérdida ($) • Stock ≥ 50 un.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th class="left">Departamento</th>
+                  <th>Venta Actual</th>
+                  <th>Venta Ant.</th>
+                  <th>Dif. Venta ($)</th>
+                  <th>Var. Venta %</th>
+                  <th>Stock Act.</th>
+                  <th>Dif. Stock (un.)</th>
+                  <th>Var. Stock %</th>
+                </tr>
+              </thead>
+              <tbody id="tblPeoresDeptos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <span>3. Análisis por Departamentos y Líneas</span>
+            <span id="subtituloAlertas" style="font-size:0.78rem; color:var(--muted); font-weight:500;">Base (5 deptos) + Alertas (caída &gt; 15% o &gt; $300.000)</span>
+          </div>
+          <div id="deptosDetalleContainer"></div>
+        </div>
+      </div>
+
+      <!-- Contenedor Vintegral -->
+      <div id="viewVintegral" style="display:none;">
+        <!-- Encabezado oficial para impresión PDF -->
+        <div class="vi-sheet-header">
+          <h2>VENTAS POR SUCURSAL (INTEGRAL)</h2>
+          <div class="sub" id="printPeriodoVintegral"></div>
+          <div class="suc">** CAUQUENES L</div>
+        </div>
+
+        <!-- 1. Resumen por Caja -->
+        <div class="section">
+          <div class="section-title">
+            <span>1. Resumen por Caja</span>
+            <span id="fechaVintegral" class="badge badge-base"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th colspan="11" style="text-align:center;">RESUMEN POR CAJA</th>
+                </tr>
+                <tr>
+                  <th class="left">CAJA</th>
+                  <th>VENTA</th>
+                  <th>%</th>
+                  <th>CONTADO</th>
+                  <th>CREDITO</th>
+                  <th>% CRED</th>
+                  <th>VENTA ANT.</th>
+                  <th>CREDITO ANT.</th>
+                  <th>% CRED ANT.</th>
+                  <th>DIF. VTA ($)</th>
+                  <th>VAR. %</th>
+                </tr>
+              </thead>
+              <tbody id="tblViCaja"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Bloque Medio: Venta Distribuida por Vendedor + Cuadro Meta Diaria -->
+        <div class="section">
+          <div class="section-title">
+            <span>2. Venta Distribuida por Vendedor &amp; Meta Diaria</span>
+            <span class="badge badge-base">Vista previa del bloque central</span>
+          </div>
+          <div class="vi-mid-grid">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">RESUMEN VENTA DISTRIBUIDO POR VENDEDOR</th>
+                    <th>VENTA</th>
+                    <th>%</th>
+                  </tr>
+                </thead>
+                <tbody id="tblViDistribuido"></tbody>
+              </table>
+            </div>
+
+            <div class="meta-display-box" id="metaDisplayBox">
+              <div class="meta-headline" id="outMetaHeadline">META <span id="outMetaFecha">24-11</span> <span id="outMetaMonto">$6.500.000</span></div>
+              <div class="meta-capt" id="outMetaCapt">8 CAPTACIONES</div>
+              <div class="meta-line" id="outMetaCred">30% A CRÉDITO</div>
+              <div class="meta-line" id="outMetaEval">10% DE EVALUACIÓN</div>
+              <div class="meta-line" id="outMetaCuota">50% CUOTA LIVIANA 5 Y 8+</div>
+              <div class="meta-cupon" id="outMetaCupon">INCENTIVAR USO CUPÓN DE DESCUENTO</div>
+              <div class="meta-custom-msg" id="outMetaMensaje" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Resumen Venta Individual Diario -->
+        <div class="section">
+          <div class="section-title">
+            <span>3. Resumen Venta Individual Diario</span>
+            <span class="badge badge-base">Último Día Reportado</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="left">RESUMEN VENTA INDIVIDUAL DIARIO</th>
+                  <th>VENTA</th>
+                  <th>%</th>
+                  <th>CONTADO</th>
+                  <th>CREDITO</th>
+                  <th>%CRED</th>
+                  <th>VTA ANT.</th>
+                  <th>DIF. VTA ($)</th>
+                  <th>VAR. %</th>
+                </tr>
+              </thead>
+              <tbody id="tblViDiario"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. Tráfico, Conversión y Cumplimiento de Meta Mensual -->
+        <div class="section">
+          <div class="section-title">
+            <span>4. Tráfico, Conversión y Cumplimiento de Meta (Hoja Meta)</span>
+            <span class="badge badge-base">Automático desde Excel</span>
+          </div>
+          <div class="vi-bottom-grid">
+            <!-- Columna Izquierda: Tráfico Mes y Día Anterior -->
+            <div class="vi-traffic-stack">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th colspan="2" style="text-align:center;" id="thTransMes">Transacciones MES</th>
+                      <th colspan="2" style="text-align:center;">Visitas</th>
+                      <th colspan="2" style="text-align:center;">Conversion %</th>
+                    </tr>
+                    <tr>
+                      <th style="text-align:center;">Actual</th>
+                      <th style="text-align:center;">Anterior</th>
+                      <th style="text-align:center;">Actual</th>
+                      <th style="text-align:center;">Anterior</th>
+                      <th style="text-align:center;">Actual</th>
+                      <th style="text-align:center;">Anterior</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblViTrafficMes"></tbody>
+                </table>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th colspan="2" style="text-align:center;" id="thTransDia">Transacciones DÍA</th>
+                      <th colspan="2" style="text-align:center;">Visitas</th>
+                      <th colspan="2" style="text-align:center;">Conversion %</th>
+                    </tr>
+                    <tr>
+                      <th style="text-align:center;">Actual</th>
+                      <th style="text-align:center;">Anterior</th>
+                      <th style="text-align:center;">Actual</th>
+                      <th style="text-align:center;">Anterior</th>
+                      <th style="text-align:center;">Actual</th>
+                      <th style="text-align:center;">Anterior</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblViTrafficDia"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Columna Derecha: Cumplimiento de Meta + Ticket Promedio Diario y Mensual -->
+            <div class="vi-right-stack" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th colspan="5" style="text-align:center;" id="thMetaResumen">CUMPLIMIENTO DE META MENSUAL</th>
+                    </tr>
+                    <tr>
+                      <th class="left">Comparativo</th>
+                      <th>Venta Acum.</th>
+                      <th>Meta</th>
+                      <th>Diferencia ($)</th>
+                      <th>Cumpl. %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblViMetaResumen"></tbody>
+                </table>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th colspan="5" style="text-align:center;">TICKET PROMEDIO (VENTA / TRANSACCIONES)</th>
+                    </tr>
+                    <tr>
+                      <th class="left">Período</th>
+                      <th>Actual</th>
+                      <th>Anterior</th>
+                      <th>Dif. ($)</th>
+                      <th>Var. %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblViTicketPromedio"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let workbookGlobal = null;
+  let vistaActual = 'vista5';
+
+  const fmtCLP = (n) => {
+    if (n === null || n === undefined || isNaN(n)) return '$0';
+    const sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.abs(Math.round(n)).toLocaleString('es-CL');
+  };
+  const fmtSignedCLP = (n) => (n > 0 ? '+' : '') + fmtCLP(n);
+  const fmtNum = (n) => Math.round(n || 0).toLocaleString('es-CL');
+  const fmtSignedNum = (n) => (n > 0 ? '+' : '') + Math.round(n || 0).toLocaleString('es-CL');
+  const fmtPct = (n) => (n > 0 ? '+' : '') + n.toFixed(1).replace('.', ',') + '%';
+  const fmtPlainPct = (n) => Number(n || 0).toFixed(2).replace('.', ',') + '%';
+
+  const valNum = (v) => {
+    if (v === null || v === undefined || v === '') return 0;
+    const num = Number(v);
+    return isNaN(num) ? 0 : num;
+  };
+
+  // Registro de Service Worker y recepción automática de archivos compartidos desde Android
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+      try {
+        await navigator.serviceWorker.register('sw.js');
+      } catch (err) {
+        console.error('Error registrando Service Worker:', err);
+      }
+      await checkSharedFile();
+    });
+  }
+
+  async function checkSharedFile() {
+    if (!('caches' in window)) return;
+    try {
+      const cache = await caches.open('retail-share-cache-v1');
+      const response = await cache.match('/shared-excel-pending');
+      if (response) {
+        const blob = await response.blob();
+        const encodedName = response.headers.get('X-File-Name');
+        const fileName = encodedName ? decodeURIComponent(encodedName) : 'reporte_compartido.xlsx';
+        const file = new File([blob], fileName, { type: blob.type });
+        await cache.delete('/shared-excel-pending');
+        handleExcelFile(file);
+      }
+    } catch (err) {
+      console.error('Error recuperando archivo compartido:', err);
+    }
+  }
+
+  // Actualizar en vivo el cuadro de Meta Diaria
+  function syncMetaDisplay() {
+    const fecha = document.getElementById('inMetaFecha').value.trim();
+    const montoRaw = document.getElementById('inMetaMonto').value.trim();
+    const capt = document.getElementById('inMetaCapt').value.trim();
+    const cred = document.getElementById('inMetaCred').value.trim();
+    const evalTxt = document.getElementById('inMetaEval').value.trim();
+    const cuota = document.getElementById('inMetaCuota').value.trim();
+    const cupon = document.getElementById('inMetaCupon').value.trim();
+    const msg = document.getElementById('inMetaMensaje').value.trim();
+
+    // Formatear monto si ingresó solo números
+    let montoFmt = montoRaw;
+    if (montoRaw && /^\d+$/.test(montoRaw.replace(/\./g, ''))) {
+      montoFmt = '$' + Number(montoRaw.replace(/\./g, '')).toLocaleString('es-CL');
+    }
+
+    document.getElementById('outMetaFecha').textContent = fecha || '--/--';
+    document.getElementById('outMetaMonto').textContent = montoFmt || '$0';
+    document.getElementById('outMetaCapt').textContent = capt ? `${capt} CAPTACIONES` : '';
+    document.getElementById('outMetaCapt').style.display = capt ? 'block' : 'none';
+
+    document.getElementById('outMetaCred').textContent = cred ? `${cred}% A CRÉDITO` : '';
+    document.getElementById('outMetaCred').style.display = cred ? 'block' : 'none';
+
+    document.getElementById('outMetaEval').textContent = evalTxt ? `${evalTxt}% DE EVALUACIÓN` : '';
+    document.getElementById('outMetaEval').style.display = evalTxt ? 'block' : 'none';
+
+    document.getElementById('outMetaCuota').textContent = cuota ? `${cuota}% CUOTA LIVIANA 5 Y 8+` : '';
+    document.getElementById('outMetaCuota').style.display = cuota ? 'block' : 'none';
+
+    document.getElementById('outMetaCupon').textContent = cupon;
+    document.getElementById('outMetaCupon').style.display = cupon ? 'block' : 'none';
+
+    const msgEl = document.getElementById('outMetaMensaje');
+    if (msg) {
+      msgEl.textContent = msg;
+      msgEl.style.display = 'block';
+    } else {
+      msgEl.style.display = 'none';
+    }
+  }
+
+  ['inMetaFecha', 'inMetaMonto', 'inMetaCapt', 'inMetaCred', 'inMetaEval', 'inMetaCuota', 'inMetaCupon', 'inMetaMensaje'].forEach(id => {
+    document.getElementById(id).addEventListener('input', syncMetaDisplay);
+  });
+
+  function handleExcelFile(file) {
+    if (!file) return;
+    document.getElementById('dropTitle').textContent = `Archivo cargado: ${file.name}`;
+    document.getElementById('dropSub').textContent = 'Arrastra otro archivo aquí o haz clic para reemplazarlo';
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const data = new Uint8Array(evt.target.result);
+      workbookGlobal = XLSX.read(data, { type: 'array' });
+      renderVista(vistaActual);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  const dropZone = document.getElementById('dropZone');
+  const excelInput = document.getElementById('excelInput');
+
+  dropZone.addEventListener('click', () => excelInput.click());
+  excelInput.addEventListener('change', (e) => handleExcelFile(e.target.files[0]));
+
+  ['dragenter', 'dragover'].forEach(evtName => {
+    dropZone.addEventListener(evtName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('drag-over');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(evtName => {
+    dropZone.addEventListener(evtName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('drag-over');
+    });
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      handleExcelFile(files[0]);
+    }
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      vistaActual = this.dataset.vista;
+      if (workbookGlobal) renderVista(vistaActual);
+    });
+  });
+
+  function renderVista(vistaKey) {
+    if (!workbookGlobal) return;
+    const sheetName = workbookGlobal.SheetNames.find(
+      s => s.toLowerCase().replace(/\s/g, '') === vistaKey
+    );
+
+    if (!sheetName) {
+      alert(`No se encontró la hoja "${vistaKey}" en el archivo Excel.`);
+      return;
+    }
+
+    const sheet = workbookGlobal.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
+
+    if (vistaKey === 'vintegral') {
+      document.getElementById('viewEvolutivo').style.display = 'none';
+      document.getElementById('viewVintegral').style.display = 'block';
+      document.getElementById('viMetaControls').style.display = 'block';
+      document.getElementById('subtituloVista').textContent = 'Vintegral — Resumen por Caja, Venta Distribuida, Meta Diaria y Tráfico';
+      procesarVintegral(rows);
+      return;
+    }
+
+    document.getElementById('viewEvolutivo').style.display = 'block';
+    document.getElementById('viewVintegral').style.display = 'none';
+    document.getElementById('viMetaControls').style.display = 'none';
+
+    const isVista6 = vistaKey === 'vista6';
+    document.getElementById('subtituloVista').textContent = isVista6
+      ? 'Vista 6 — Comparativo Acumulado del Mes vs. Mismo Período Año Anterior'
+      : 'Vista 5 — Comparativo Día a Día vs. Año Anterior';
+    document.getElementById('tituloResumen').textContent = isVista6
+      ? '1. Resumen General Acumulado del Mes'
+      : '1. Resumen General del Día';
+    document.getElementById('subtituloAlertas').textContent = isVista6
+      ? 'Base (5 deptos) + Alertas (caída > 15% o > $1.000.000) • Excluye E-COMM y stock < 50 un.'
+      : 'Base (5 deptos) + Alertas (caída > 15% o > $300.000) • Excluye E-COMM y stock < 50 un.';
+
+    procesarEvolutivo(rows, isVista6);
+  }
+
+  function detectarColumnasEvolutivo(rows, startRow = 0, maxSearchRow = 12) {
+    const map = {
+      vtaAct: 1, vtaAnt: 2,
+      uniAct: 7, uniAnt: 8,
+      stkAct: 24, stkAnt: 25,
+      trxAct: 62, trxAnt: 63,
+      visAct: 64, visAnt: 65,
+      convAct: 66, convAnt: 67
+    };
+
+    const endSearch = Math.min(rows.length, maxSearchRow);
+    for (let r = startRow; r < endSearch; r++) {
+      const row = rows[r];
+      if (!row) continue;
+      const subRow = rows[r + 1] || [];
+
+      for (let c = 1; c < row.length; c++) {
+        if (row[c] === null || row[c] === undefined) continue;
+        const h = String(row[c]).trim().toLowerCase();
+        const sub1 = subRow[c] !== null && subRow[c] !== undefined ? String(subRow[c]).trim().toLowerCase() : '';
+        const sub2 = subRow[c + 1] !== null && subRow[c + 1] !== undefined ? String(subRow[c + 1]).trim().toLowerCase() : '';
+
+        if (h.includes('vta. bruta') && sub1.startsWith('actual')) {
+          map.vtaAct = c;
+          map.vtaAnt = sub2.startsWith('anterior') ? c + 1 : c + 1;
+        } else if (h.includes('unidades vendidas') && sub1.startsWith('actual')) {
+          map.uniAct = c;
+          map.uniAnt = sub2.startsWith('anterior') ? c + 1 : c + 1;
+        } else if (h.includes('stock unidades') && sub1.startsWith('actual')) {
+          map.stkAct = c;
+          map.stkAnt = sub2.startsWith('anterior') ? c + 1 : c + 1;
+        } else if (h.includes('transacciones') && sub1.startsWith('actual')) {
+          map.trxAct = c;
+          map.trxAnt = sub2.startsWith('anterior') ? c + 1 : c + 1;
+        } else if (h.includes('visitas') && sub1.startsWith('actual')) {
+          map.visAct = c;
+          map.visAnt = sub2.startsWith('anterior') ? c + 1 : c + 1;
+        } else if (h.includes('conversion') && sub1.startsWith('actual')) {
+          map.convAct = c;
+          map.convAnt = sub2.startsWith('anterior') ? c + 1 : c + 1;
+        }
+      }
+    }
+    return map;
+  }
+
+  function extraerTraficoDeHoja(sheetKey) {
+    const sName = workbookGlobal.SheetNames.find(s => s.toLowerCase().replace(/\s/g, '') === sheetKey);
+    if (!sName) return null;
+    const rows = XLSX.utils.sheet_to_json(workbookGlobal.Sheets[sName], { header: 1, defval: null });
+    const fechaStr = (rows[2] && rows[2][0]) ? String(rows[2][0]).trim() : '';
+    const cols = detectarColumnasEvolutivo(rows, 0, 10);
+
+    let idxTotalArea = rows.findIndex(r => r && r[0] && String(r[0]).trim() === 'TOTAL AREA');
+    if (idxTotalArea === -1) idxTotalArea = 15;
+    const totRow = rows[idxTotalArea] || [];
+
+    let firstAreaRow = rows[6] || totRow;
+    for (let i = 6; i < idxTotalArea; i++) {
+      if (rows[i] && rows[i][cols.trxAct] !== null && rows[i][cols.visAct] !== null) {
+        firstAreaRow = rows[i];
+        break;
+      }
+    }
+
+    const vtaAct = valNum(totRow[cols.vtaAct]), vtaAnt = valNum(totRow[cols.vtaAnt]);
+    const trxAct = valNum(firstAreaRow[cols.trxAct]), trxAnt = valNum(firstAreaRow[cols.trxAnt]);
+    const visAct = valNum(firstAreaRow[cols.visAct]), visAnt = valNum(firstAreaRow[cols.visAnt]);
+    const convAct = (totRow[cols.convAct] !== null && totRow[cols.convAct] !== undefined)
+      ? valNum(totRow[cols.convAct])
+      : (visAct ? Math.round((trxAct / visAct) * 100) : 0);
+    const convAnt = (totRow[cols.convAnt] !== null && totRow[cols.convAnt] !== undefined)
+      ? valNum(totRow[cols.convAnt])
+      : (visAnt ? Math.round((trxAnt / visAnt) * 100) : 0);
+
+    return { fechaStr, vtaAct, vtaAnt, trxAct, trxAnt, visAct, visAnt, convAct, convAnt };
+  }
+
+  function procesarVintegral(rows) {
+    const periodoTexto = (rows[2] && rows[2][0]) ? String(rows[2][0]).trim() : 'Vintegral';
+    document.getElementById('fechaVintegral').textContent = periodoTexto;
+    document.getElementById('printPeriodoVintegral').textContent = periodoTexto;
+
+    // Autocompletar fecha de meta si está vacía (día siguiente al "HASTA : DD/MM/AA")
+    const inFecha = document.getElementById('inMetaFecha');
+    if (!inFecha.value) {
+      const mHasta = periodoTexto.match(/HASTA\s*:\s*(\d{2})\/(\d{2})\/(\d{2,4})/i);
+      if (mHasta) {
+        const d = parseInt(mHasta[1], 10);
+        const m = parseInt(mHasta[2], 10);
+        const y = mHasta[3].length === 2 ? 2000 + parseInt(mHasta[3], 10) : parseInt(mHasta[3], 10);
+        const nextDate = new Date(y, m - 1, d + 1);
+        const dd = String(nextDate.getDate()).padStart(2, '0');
+        const mm = String(nextDate.getMonth() + 1).padStart(2, '0');
+        inFecha.value = `${dd}-${mm}`;
+      }
+    }
+
+    // Autocompletar monto de meta desde hoja Meta si existe y está vacío
+    const inMonto = document.getElementById('inMetaMonto');
+    if (!inMonto.value) {
+      const metaSheetName = workbookGlobal.SheetNames.find(s => s.toLowerCase().trim() === 'meta');
+      if (metaSheetName && inFecha.value) {
+        const metaRows = XLSX.utils.sheet_to_json(workbookGlobal.Sheets[metaSheetName], { header: 1, defval: null });
+        const targetPrefix = inFecha.value.replace('-', '/');
+        const foundMetaRow = metaRows.find(r => r && r[0] && String(r[0]).trim().startsWith(targetPrefix));
+        if (foundMetaRow && foundMetaRow[2]) {
+          inMonto.value = fmtCLP(valNum(foundMetaRow[2]));
+        }
+      }
+    }
+    syncMetaDisplay();
+
+    const extractBlock = (headerKeyword) => {
+      const startIdx = rows.findIndex(r => r && r[0] && String(r[0]).trim().toUpperCase() === headerKeyword);
+      if (startIdx === -1) return [];
+      const items = [];
+      for (let i = startIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || (r[0] === null && r[1] === null)) break;
+        const label = r[0] !== null ? String(r[0]).trim() : 'SIN NOMBRE';
+        const isTotal = label.toUpperCase() === 'TOTAL';
+        items.push({ row: r, label, isTotal });
+        if (isTotal) break;
+      }
+      return items;
+    };
+
+    // Extraer datos comparativos de Vista 6 (Mes) y Vista 5 (Día)
+    const trafV6 = extraerTraficoDeHoja('vista6');
+    const trafV5 = extraerTraficoDeHoja('vista5');
+
+    // 1. Resumen por Caja (con comparativo Año Ant. desde Vista 6 en fila TOTAL)
+    const cajaRows = extractBlock('RESUMEN POR CAJA');
+    document.getElementById('tblViCaja').innerHTML = cajaRows.length === 0
+      ? `<tr><td colspan="11" class="left empty-msg">No se encontró la sección RESUMEN POR CAJA.</td></tr>`
+      : cajaRows.map(({ row, label, isTotal }) => {
+          const vtaActCaja = valNum(row[1]);
+          const vtaAntCell = (row[6] === null || row[6] === undefined) ? '<span class="muted"></span>' : fmtCLP(valNum(row[6]));
+          const credAntCell = (row[7] === null || row[7] === undefined) ? '<span class="muted"></span>' : fmtCLP(valNum(row[7]));
+          const pctCredAntCell = fmtPlainPct(valNum(row[8])).replace(',00%', '%');
+
+          let diffVtaCell = '';
+          let varPctCell = '';
+          if (isTotal) {
+            const baseAct = (trafV6 && trafV6.vtaAct) ? trafV6.vtaAct : vtaActCaja;
+            const baseAnt = (trafV6 && trafV6.vtaAnt) ? trafV6.vtaAnt : valNum(row[6]);
+            if (baseAnt > 0) {
+              const diffVta = baseAct - baseAnt;
+              const varPct = (diffVta / baseAnt) * 100;
+              const cls = diffVta >= 0 ? 'pos' : 'neg';
+              diffVtaCell = `<span class="${cls}">${fmtSignedCLP(diffVta)}</span>`;
+              varPctCell = `<span class="${cls}">${fmtPct(varPct)}</span>`;
+            }
+          }
+
+          return `
+            <tr class="${isTotal ? 'total-row' : ''}">
+              <td class="left"><strong>${label}</strong></td>
+              <td>${fmtCLP(vtaActCaja)}</td>
+              <td>${fmtPlainPct(valNum(row[2]))}</td>
+              <td>${fmtCLP(valNum(row[3]))}</td>
+              <td>${fmtCLP(valNum(row[4]))}</td>
+              <td>${fmtPlainPct(valNum(row[5]))}</td>
+              <td>${vtaAntCell}</td>
+              <td>${credAntCell}</td>
+              <td>${pctCredAntCell}</td>
+              <td>${diffVtaCell}</td>
+              <td>${varPctCell}</td>
+            </tr>
+          `;
+        }).join('');
+
+    // 2. Resumen Venta Distribuido por Vendedor
+    const distRows = extractBlock('RESUMEN VENTA DISTRIBUIDO POR VENDEDOR');
+    document.getElementById('tblViDistribuido').innerHTML = distRows.length === 0
+      ? `<tr><td colspan="3" class="left empty-msg">No se encontró la sección RESUMEN VENTA DISTRIBUIDO POR VENDEDOR.</td></tr>`
+      : distRows.map(({ row, label, isTotal }) => `
+          <tr class="${isTotal ? 'total-row' : ''}">
+            <td class="left"><strong>${label}</strong></td>
+            <td>${fmtCLP(valNum(row[1]))}</td>
+            <td>${fmtPlainPct(valNum(row[2]))}</td>
+          </tr>
+        `).join('');
+
+    // 3. Resumen Venta Individual Diario (con comparativo Día vs Día desde Vista 5 en fila TOTAL)
+    const diarioRows = extractBlock('RESUMEN VENTA INDIVIDUAL DIARIO');
+    document.getElementById('tblViDiario').innerHTML = diarioRows.length === 0
+      ? `<tr><td colspan="9" class="left empty-msg">No se encontró la sección RESUMEN VENTA INDIVIDUAL DIARIO.</td></tr>`
+      : diarioRows.map(({ row, label, isTotal }) => {
+          const vtaActDia = valNum(row[1]);
+          let vtaAntCell = '';
+          let diffDiaCell = '';
+          let varDiaCell = '';
+
+          if (isTotal && trafV5 && trafV5.vtaAnt > 0) {
+            const baseAct = trafV5.vtaAct || vtaActDia;
+            const baseAnt = trafV5.vtaAnt;
+            const diffDia = baseAct - baseAnt;
+            const varDia = (diffDia / baseAnt) * 100;
+            const cls = diffDia >= 0 ? 'pos' : 'neg';
+            vtaAntCell = fmtCLP(baseAnt);
+            diffDiaCell = `<span class="${cls}">${fmtSignedCLP(diffDia)}</span>`;
+            varDiaCell = `<span class="${cls}">${fmtPct(varDia)}</span>`;
+          }
+
+          return `
+            <tr class="${isTotal ? 'total-row' : ''}">
+              <td class="left"><strong>${label}</strong></td>
+              <td>${fmtCLP(vtaActDia)}</td>
+              <td>${fmtPlainPct(valNum(row[2]))}</td>
+              <td>${fmtCLP(valNum(row[3]))}</td>
+              <td>${fmtCLP(valNum(row[4]))}</td>
+              <td>${fmtPlainPct(valNum(row[5]))}</td>
+              <td>${vtaAntCell}</td>
+              <td>${diffDiaCell}</td>
+              <td>${varDiaCell}</td>
+            </tr>
+          `;
+        }).join('');
+
+    // 4. Tráfico y Conversión desde Vista 6 (Mes) y Vista 5 (Día Anterior)
+    const meses = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+    if (trafV6) {
+      let mesTitulo = 'MES ACTUAL';
+      const mMes = trafV6.fechaStr.match(/\d{2}\/(\d{2})\/\d{4}/);
+      if (mMes) {
+        const mesIdx = parseInt(mMes[1], 10) - 1;
+        if (meses[mesIdx]) mesTitulo = meses[mesIdx];
+      }
+      document.getElementById('thTransMes').textContent = `Transacciones ${mesTitulo}`;
+      document.getElementById('tblViTrafficMes').innerHTML = `
+        <tr>
+          <td style="text-align:center;"><strong>${fmtNum(trafV6.trxAct)}</strong></td>
+          <td style="text-align:center;">${fmtNum(trafV6.trxAnt)}</td>
+          <td style="text-align:center;"><strong>${fmtNum(trafV6.visAct)}</strong></td>
+          <td style="text-align:center;">${fmtNum(trafV6.visAnt)}</td>
+          <td style="text-align:center;"><strong>${trafV6.convAct}%</strong></td>
+          <td style="text-align:center;">${trafV6.convAnt}%</td>
+        </tr>
+      `;
+    } else {
+      document.getElementById('tblViTrafficMes').innerHTML = `<tr><td colspan="6" class="left empty-msg">Sin datos de Vista 6</td></tr>`;
+    }
+
+    if (trafV5) {
+      let diaTitulo = 'DÍA ANTERIOR';
+      const mDia = trafV5.fechaStr.match(/DIA ACTUAL\s*:\s*[a-zA-ZáéíóúÁÉÍÓÚ]+\s*(\d{2})\/(\d{2})/i);
+      if (mDia) {
+        diaTitulo = `${mDia[1]}-${mDia[2]}`;
+      }
+      document.getElementById('thTransDia').textContent = `Transacciones ${diaTitulo}`;
+      document.getElementById('tblViTrafficDia').innerHTML = `
+        <tr>
+          <td style="text-align:center;"><strong>${fmtNum(trafV5.trxAct)}</strong></td>
+          <td style="text-align:center;">${fmtNum(trafV5.trxAnt)}</td>
+          <td style="text-align:center;"><strong>${fmtNum(trafV5.visAct)}</strong></td>
+          <td style="text-align:center;">${fmtNum(trafV5.visAnt)}</td>
+          <td style="text-align:center;"><strong>${trafV5.convAct}%</strong></td>
+          <td style="text-align:center;">${trafV5.convAnt}%</td>
+        </tr>
+      `;
+    } else {
+      document.getElementById('tblViTrafficDia').innerHTML = `<tr><td colspan="6" class="left empty-msg">Sin datos de Vista 5</td></tr>`;
+    }
+
+    // 4b. Ticket Promedio Diario (Vista 5) y Acumulado Mes (Vista 6)
+    const tblTicketEl = document.getElementById('tblViTicketPromedio');
+    const buildTicketRow = (label, traf, fallbackLabel) => {
+      if (!traf || (!traf.trxAct && !traf.trxAnt)) {
+        return `<tr><td class="left"><strong>${label}</strong></td><td colspan="4" class="left empty-msg">Sin datos de ${fallbackLabel}</td></tr>`;
+      }
+      const tpAct = traf.trxAct > 0 ? (traf.vtaAct / traf.trxAct) : 0;
+      const tpAnt = traf.trxAnt > 0 ? (traf.vtaAnt / traf.trxAnt) : 0;
+      const diff = tpAct - tpAnt;
+      const varPct = tpAnt > 0 ? (diff / tpAnt) * 100 : (tpAct > 0 ? 100 : 0);
+      const cls = diff >= 0 ? 'pos' : 'neg';
+      return `
+        <tr>
+          <td class="left"><strong>${label}</strong></td>
+          <td><strong>${fmtCLP(tpAct)}</strong></td>
+          <td>${fmtCLP(tpAnt)}</td>
+          <td class="${cls}">${fmtSignedCLP(diff)}</td>
+          <td class="${cls}">${fmtPct(varPct)}</td>
+        </tr>
+      `;
+    };
+
+    const labelTicketDia = (trafV5 && trafV5.fechaStr && trafV5.fechaStr.match(/DIA ACTUAL\s*:\s*[a-zA-ZáéíóúÁÉÍÓÚ]+\s*(\d{2}\/\d{2})/i))
+      ? `Diario (${trafV5.fechaStr.match(/DIA ACTUAL\s*:\s*[a-zA-ZáéíóúÁÉÍÓÚ]+\s*(\d{2}\/\d{2})/i)[1].replace('/', '-')})`
+      : 'Diario (Vista 5)';
+
+    const labelTicketMes = (() => {
+      if (trafV6 && trafV6.fechaStr) {
+        const mMes = trafV6.fechaStr.match(/\d{2}\/(\d{2})\/\d{4}/);
+        if (mMes && meses[parseInt(mMes[1], 10) - 1]) {
+          return `Mes ${meses[parseInt(mMes[1], 10) - 1]}`;
+        }
+      }
+      return 'Mes (Vista 6)';
+    })();
+
+    tblTicketEl.innerHTML =
+      buildTicketRow(labelTicketDia, trafV5, 'Vista 5') +
+      buildTicketRow(labelTicketMes, trafV6, 'Vista 6');
+
+    // 5. Cumplimiento de Meta desde hoja Meta
+    const metaSheetName = workbookGlobal.SheetNames.find(s => s.toLowerCase().trim() === 'meta');
+    const tblMetaEl = document.getElementById('tblViMetaResumen');
+    if (metaSheetName) {
+      const mRows = XLSX.utils.sheet_to_json(workbookGlobal.Sheets[metaSheetName], { header: 1, defval: null });
+      const rowTotalMes = mRows.find(r => r && r[0] && String(r[0]).trim().toUpperCase() === 'TOTAL');
+      const rowTotalAl = mRows.find(r => r && r[0] && String(r[0]).trim().toUpperCase().startsWith('TOTAL AL'));
+
+      if (rowTotalAl && rowTotalMes) {
+        const diaCorte = rowTotalAl[1] !== null && rowTotalAl[1] !== undefined ? String(rowTotalAl[1]).trim() : '';
+        const metaAlDia = valNum(rowTotalAl[2]);
+        const ventaAcum = valNum(rowTotalAl[3]);
+        const metaMes = valNum(rowTotalMes[2]);
+
+        const diffAlDia = ventaAcum - metaAlDia;
+        const pctAlDia = metaAlDia !== 0 ? (ventaAcum / metaAlDia) * 100 : 0;
+
+        const diffMes = ventaAcum - metaMes;
+        const pctMes = metaMes !== 0 ? (ventaAcum / metaMes) * 100 : 0;
+
+        document.getElementById('thMetaResumen').textContent = diaCorte
+          ? `CUMPLIMIENTO DE META (AL DÍA ${diaCorte})`
+          : 'CUMPLIMIENTO DE META MENSUAL';
+
+        tblMetaEl.innerHTML = `
+          <tr>
+            <td class="left"><strong>Al Día ${diaCorte}</strong></td>
+            <td><strong>${fmtCLP(ventaAcum)}</strong></td>
+            <td>${fmtCLP(metaAlDia)}</td>
+            <td class="${diffAlDia >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(diffAlDia)}</td>
+            <td class="${pctAlDia >= 100 ? 'pos' : 'neg'}"><strong>${pctAlDia.toFixed(1).replace('.', ',')}%</strong></td>
+          </tr>
+          <tr class="total-row">
+            <td class="left"><strong>Meta Mes</strong></td>
+            <td><strong>${fmtCLP(ventaAcum)}</strong></td>
+            <td>${fmtCLP(metaMes)}</td>
+            <td class="${diffMes >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(diffMes)}</td>
+            <td class="${pctMes >= 100 ? 'pos' : 'neg'}"><strong>${pctMes.toFixed(1).replace('.', ',')}%</strong></td>
+          </tr>
+        `;
+      } else {
+        tblMetaEl.innerHTML = `<tr><td colspan="5" class="left empty-msg">No se encontraron filas TOTAL / TOTAL AL en hoja Meta.</td></tr>`;
+      }
+    } else {
+      tblMetaEl.innerHTML = `<tr><td colspan="5" class="left empty-msg">No se encontró la hoja Meta en el Excel.</td></tr>`;
+    }
+
+    document.getElementById('output').style.display = 'block';
+    document.getElementById('btnPdf').disabled = false;
+    document.getElementById('btnPrint').disabled = false;
+    document.getElementById('btnJpg').disabled = false;
+  }
+
+  function procesarEvolutivo(rows, isVista6) {
+    // 1. Fechas / Períodos comparativos (fila índice 2)
+    const fechaTexto = (rows[2] && rows[2][0]) ? String(rows[2][0]).trim() : 'Comparativo';
+    document.getElementById('fechaComparativa').textContent = fechaTexto;
+
+    // Detectar dinámicamente posiciones de columnas en bloque AREA-DEPTO
+    const colsArea = detectarColumnasEvolutivo(rows, 0, 10);
+
+    // Buscar fila TOTAL AREA
+    let idxTotalArea = rows.findIndex(r => r && r[0] && String(r[0]).trim() === 'TOTAL AREA');
+    if (idxTotalArea === -1) idxTotalArea = 15;
+    const totRow = rows[idxTotalArea];
+
+    // Buscar primera fila con datos de transacciones/visitas
+    let firstAreaRow = rows[6] || totRow;
+    for (let i = 6; i < idxTotalArea; i++) {
+      if (rows[i] && rows[i][colsArea.trxAct] !== null && rows[i][colsArea.visAct] !== null) {
+        firstAreaRow = rows[i];
+        break;
+      }
+    }
+
+    // KPIs Globales
+    const vtaAct = valNum(totRow[colsArea.vtaAct]), vtaAnt = valNum(totRow[colsArea.vtaAnt]);
+    const vtaDiff = vtaAct - vtaAnt;
+    const vtaPct = vtaAnt !== 0 ? (vtaDiff / vtaAnt) * 100 : 0;
+
+    const uniAct = valNum(totRow[colsArea.uniAct]), uniAnt = valNum(totRow[colsArea.uniAnt]);
+    const uniDiff = uniAct - uniAnt;
+    const uniPct = uniAnt !== 0 ? (uniDiff / uniAnt) * 100 : 0;
+
+    const stkAct = valNum(totRow[colsArea.stkAct]), stkAnt = valNum(totRow[colsArea.stkAnt]);
+    const stkDiff = stkAct - stkAnt;
+    const stkPct = stkAnt !== 0 ? (stkDiff / stkAnt) * 100 : 0;
+
+    const trxAct = valNum(firstAreaRow[colsArea.trxAct]), trxAnt = valNum(firstAreaRow[colsArea.trxAnt]);
+    const trxDiff = trxAct - trxAnt;
+    const trxPct = trxAnt !== 0 ? (trxDiff / trxAnt) * 100 : 0;
+
+    const visAct = valNum(firstAreaRow[colsArea.visAct]), visAnt = valNum(firstAreaRow[colsArea.visAnt]);
+    const visDiff = visAct - visAnt;
+    const visPct = visAnt !== 0 ? (visDiff / visAnt) * 100 : 0;
+
+    const convAct = visAct !== 0 ? (trxAct / visAct) * 100 : valNum(totRow[colsArea.convAct]);
+    const convAnt = visAnt !== 0 ? (trxAnt / visAnt) * 100 : valNum(totRow[colsArea.convAnt]);
+    const convDiffPP = convAct - convAnt;
+    const convRelPct = convAnt !== 0 ? (convDiffPP / convAnt) * 100 : 0;
+
+    const resumenRows = [
+      {
+        label: 'Venta Bruta (C/IVA)',
+        act: fmtCLP(vtaAct), ant: fmtCLP(vtaAnt),
+        diff: fmtSignedCLP(vtaDiff), pct: fmtPct(vtaPct),
+        rawDiff: vtaDiff, badge: vtaDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
+      },
+      {
+        label: 'Unidades Vendidas',
+        act: fmtNum(uniAct), ant: fmtNum(uniAnt),
+        diff: fmtSignedNum(uniDiff), pct: fmtPct(uniPct),
+        rawDiff: uniDiff, badge: uniDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
+      },
+      {
+        label: 'Stock Total (Unidades)',
+        act: fmtNum(stkAct), ant: fmtNum(stkAnt),
+        diff: fmtSignedNum(stkDiff), pct: fmtPct(stkPct),
+        rawDiff: stkDiff, badge: stkDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
+      },
+      {
+        label: 'Visitas',
+        act: fmtNum(visAct), ant: fmtNum(visAnt),
+        diff: fmtSignedNum(visDiff), pct: fmtPct(visPct),
+        rawDiff: visDiff, badge: visDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
+      },
+      {
+        label: 'Transacciones',
+        act: fmtNum(trxAct), ant: fmtNum(trxAnt),
+        diff: fmtSignedNum(trxDiff), pct: fmtPct(trxPct),
+        rawDiff: trxDiff, badge: trxDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
+      },
+      {
+        label: 'Conversión % (Trx / Visitas)',
+        act: convAct.toFixed(2).replace('.', ',') + '%',
+        ant: convAnt.toFixed(2).replace('.', ',') + '%',
+        diff: (convDiffPP > 0 ? '+' : '') + convDiffPP.toFixed(2).replace('.', ',') + ' pp',
+        pct: fmtPct(convRelPct),
+        rawDiff: convDiffPP, badge: convDiffPP >= 0 ? 'POSITIVA' : 'NEGATIVA'
+      }
+    ];
+
+    document.getElementById('tblResumen').innerHTML = resumenRows.map(r => `
+      <tr>
+        <td><strong>${r.label}</strong></td>
+        <td>${r.act}</td>
+        <td>${r.ant}</td>
+        <td class="${r.rawDiff >= 0 ? 'pos' : 'neg'}">${r.diff}</td>
+        <td class="${r.rawDiff >= 0 ? 'pos' : 'neg'}">${r.pct}</td>
+        <td><span class="${r.rawDiff >= 0 ? 'pill-pos' : 'pill-neg'}">${r.badge}</span></td>
+      </tr>
+    `).join('');
+
+    // 2. Parsear Departamentos (excluyendo E-COMM, MISCELANEOS, OTROS NEGOCIOS y stock < 50)
+    let idxTotalDepto = rows.findIndex((r, i) => i > idxTotalArea && r && r[0] && String(r[0]).trim() === 'TOTAL DEPTO');
+    if (idxTotalDepto === -1) idxTotalDepto = 64;
+
+    const deptos = [];
+    for (let i = idxTotalArea + 1; i < idxTotalDepto; i++) {
+      const r = rows[i];
+      if (!r || !r[0]) continue;
+      const name = String(r[0]).trim();
+      if (!name || name.startsWith('TOTAL')) continue;
+
+      const lowerName = name.toLowerCase();
+      if (lowerName.includes('e-com') || lowerName === 'miscelaneos' || lowerName === 'otros negocios') continue;
+
+      const sAct = valNum(r[colsArea.stkAct]), sAnt = valNum(r[colsArea.stkAnt]);
+      if (sAct < 50) continue;
+
+      const vAct = valNum(r[colsArea.vtaAct]), vAnt = valNum(r[colsArea.vtaAnt]);
+      const uAct = valNum(r[colsArea.uniAct]), uAnt = valNum(r[colsArea.uniAnt]);
+      const vDiff = vAct - vAnt;
+      const vPct = vAnt !== 0 ? (vDiff / vAnt) * 100 : (vAct > 0 ? 100 : 0);
+      const uDiff = uAct - uAnt;
+      const uPct = uAnt !== 0 ? (uDiff / uAnt) * 100 : (uAct > 0 ? 100 : 0);
+      const sDiff = sAct - sAnt;
+      const sPct = sAnt !== 0 ? (sDiff / sAnt) * 100 : (sAct > 0 ? 100 : 0);
+
+      deptos.push({ name, vAct, vAnt, vDiff, vPct, uAct, uAnt, uDiff, uPct, sAct, sAnt, sDiff, sPct });
+    }
+
+    // Top 10 peores deptos (solo los que efectivamente cayeron: vDiff < 0)
+    const peoresDeptos = deptos
+      .filter(d => d.vDiff < 0)
+      .sort((a, b) => a.vDiff - b.vDiff)
+      .slice(0, 10);
+
+    if (peoresDeptos.length === 0) {
+      document.getElementById('tblPeoresDeptos').innerHTML = `<tr><td colspan="9" class="left empty-msg">Ningún departamento válido presentó caída en ventas respecto al año anterior.</td></tr>`;
+    } else {
+      document.getElementById('tblPeoresDeptos').innerHTML = peoresDeptos.map((d, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td class="left"><strong>${d.name}</strong></td>
+          <td>${fmtCLP(d.vAct)}</td>
+          <td>${fmtCLP(d.vAnt)}</td>
+          <td class="neg">${fmtSignedCLP(d.vDiff)}</td>
+          <td class="neg">${fmtPct(d.vPct)}</td>
+          <td>${fmtNum(d.sAct)}</td>
+          <td class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(d.sDiff)}</td>
+          <td class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(d.sPct)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 3. Parsear Depto-Linea (detectando sus propias columnas dinámicamente)
+    let idxStartLinea = rows.findIndex((r, i) => i > idxTotalDepto && r && r[0] && String(r[0]).includes('DEPTO-LINEA') && !String(r[0]).startsWith('Vista'));
+    let idxEndLinea = rows.findIndex((r, i) => i > idxStartLinea && r && r[0] && String(r[0]).trim() === 'TOTAL EMPRESA');
+    const colsLinea = idxStartLinea !== -1
+      ? detectarColumnasEvolutivo(rows, Math.max(0, idxStartLinea - 3), idxStartLinea + 2)
+      : colsArea;
+
+    const linesByDepto = {};
+    let currentDepto = null;
+
+    for (let i = idxStartLinea + 1; i < idxEndLinea; i++) {
+      const r = rows[i];
+      if (!r || !r[0]) continue;
+      const name = String(r[0]).trim();
+      if (name.startsWith('TOTAL ')) {
+        currentDepto = null;
+        continue;
+      }
+      if (r[colsLinea.vtaAct] === null && r[colsLinea.vtaAnt] === null && r[colsLinea.uniAct] === null && r[colsLinea.uniAnt] === null && r[colsLinea.stkAct] === null && r[colsLinea.stkAnt] === null) {
+        currentDepto = name;
+        linesByDepto[currentDepto] = [];
+      } else if (currentDepto) {
+        const vAct = valNum(r[colsLinea.vtaAct]), vAnt = valNum(r[colsLinea.vtaAnt]);
+        const uAct = valNum(r[colsLinea.uniAct]), uAnt = valNum(r[colsLinea.uniAnt]);
+        const sAct = valNum(r[colsLinea.stkAct]), sAnt = valNum(r[colsLinea.stkAnt]);
+        const vDiff = vAct - vAnt;
+        const vPct = vAnt !== 0 ? (vDiff / vAnt) * 100 : (vAct > 0 ? 100 : (vAct < 0 ? -100 : 0));
+        const uDiff = uAct - uAnt;
+        const uPct = uAnt !== 0 ? (uDiff / uAnt) * 100 : (uAct > 0 ? 100 : (uAct < 0 ? -100 : 0));
+        const sDiff = sAct - sAnt;
+        const sPct = sAnt !== 0 ? (sDiff / sAnt) * 100 : (sAct > 0 ? 100 : (sAct < 0 ? -100 : 0));
+
+        linesByDepto[currentDepto].push({ linea: name, vAct, vAnt, vDiff, vPct, uAct, uAnt, uDiff, uPct, sAct, sAnt, sDiff, sPct });
+      }
+    }
+
+    // Umbrales de alerta dinámicos según Vista 5 o Vista 6
+    const montoAlerta = isVista6 ? -1000000 : -300000;
+    const pctAlerta = -15;
+    const textoAlerta = isVista6 ? '(>15% o >$1.000.000)' : '(>15% o >$300.000)';
+
+    const baseNames = ['JUVENIL MUJER', 'JUVENIL HOMBRES', 'SPORT MUJER', 'CORSETERIA', 'LENCERIA'];
+    const targetList = [];
+
+    baseNames.forEach(bName => {
+      const found = deptos.find(d => d.name === bName);
+      if (found) {
+        const isAlert = (found.vDiff < montoAlerta) || (found.vDiff < 0 && found.vPct < pctAlerta);
+        targetList.push({ ...found, motivo: isAlert ? `Base + Alerta ${textoAlerta}` : 'Departamento Base', isAlert });
+      }
+    });
+
+    deptos.forEach(d => {
+      if (!baseNames.includes(d.name)) {
+        const isAlert = (d.vDiff < montoAlerta) || (d.vDiff < 0 && d.vPct < pctAlerta);
+        if (isAlert) {
+          targetList.push({ ...d, motivo: `Alerta Automática ${textoAlerta}`, isAlert: true });
+        }
+      }
+    });
+
+    const renderLineTable = (items, emptyText) => {
+      if (items.length === 0) return `<div class="empty-msg">${emptyText}</div>`;
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Línea</th>
+                <th>Vta. Act.</th>
+                <th>Dif. ($)</th>
+                <th>Var. %</th>
+                <th>Unid. Vta</th>
+                <th>Dif. Un.</th>
+                <th>Var. Un. %</th>
+                <th>Stock</th>
+                <th>Dif. Stk</th>
+                <th>Var. Stk %</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(l => {
+                const isHighVol = !isVista6 && l.uAct > 50;
+                const alertTag = isHighVol ? `<span class="badge-repo">ALERTA &gt;50 UN.</span>` : '';
+                return `
+                  <tr>
+                    <td class="left"><strong>${l.linea}</strong>${alertTag}</td>
+                    <td>${fmtCLP(l.vAct)}</td>
+                    <td class="${l.vDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(l.vDiff)}</td>
+                    <td class="${l.vDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.vPct)}</td>
+                    <td><strong>${fmtNum(l.uAct)}</strong></td>
+                    <td class="${l.uDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(l.uDiff)}</td>
+                    <td class="${l.uDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.uPct)}</td>
+                    <td>${fmtNum(l.sAct)}</td>
+                    <td class="${l.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(l.sDiff)}</td>
+                    <td class="${l.sDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.sPct)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    };
+
+    document.getElementById('deptosDetalleContainer').innerHTML = targetList.map(d => {
+      const allLines = linesByDepto[d.name] || [];
+      const peores5 = allLines.filter(l => l.vDiff < 0).sort((a, b) => a.vDiff - b.vDiff).slice(0, 5);
+      const mejores5 = allLines.filter(l => l.vDiff > 0).sort((a, b) => b.vDiff - a.vDiff).slice(0, 5);
+
+      // Alertas de reposición urgente (>50 unidades vendidas en el día en Vista 5, aplica a base y alerta)
+      let repoBanner = '';
+      if (!isVista6) {
+        const highVolLines = allLines.filter(l => l.uAct > 50).sort((a, b) => b.uAct - a.uAct);
+        if (highVolLines.length > 0) {
+          const chips = highVolLines.map(l => `<span class="repo-chip">${l.linea}: ${fmtNum(l.uAct)} un. (${fmtSignedNum(l.uDiff)} vs ant. • Stk: ${fmtNum(l.sAct)})</span>`).join('');
+          repoBanner = `
+            <div class="repo-alert-box">
+              <strong>ALERTA REPOSICIÓN (&gt;50 un. vendidas hoy):</strong> ${chips}
+            </div>
+          `;
+        }
+      }
+
+      const unitsKpi = ` • Unid. Vendidas: <strong>${fmtNum(d.uAct)} un.</strong> (<span class="${d.uDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(d.uDiff)} / ${fmtPct(d.uPct)}</span>)`;
+
+      return `
+        <div class="depto-card">
+          <div class="depto-header">
+            <div>
+              <span class="depto-name">${d.name}</span>
+              <span class="badge ${d.isAlert ? 'badge-alert' : 'badge-base'}" style="margin-left:6px;">${d.motivo}</span>
+            </div>
+            <div class="depto-kpis">
+              Venta: <strong>${fmtCLP(d.vAct)}</strong> (<span class="${d.vDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(d.vDiff)} / ${fmtPct(d.vPct)}</span>)${unitsKpi} •
+              Stock: <strong>${fmtNum(d.sAct)} un.</strong> (<span class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(d.sDiff)} / ${fmtPct(d.sPct)}</span>)
+            </div>
+          </div>
+          ${repoBanner}
+          <div class="sub-grid">
+            <div class="sub-box">
+              <h4 class="bad">▼ Peores Líneas (Caídas)</h4>
+              ${renderLineTable(peores5, 'Sin líneas con caída en ventas.')}
+            </div>
+            <div class="sub-box">
+              <h4 class="good">▲ Mejores Líneas (Crecimiento)</h4>
+              ${renderLineTable(mejores5, 'Sin líneas con crecimiento en ventas.')}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('output').style.display = 'block';
+    document.getElementById('btnPdf').disabled = false;
+    document.getElementById('btnPrint').disabled = false;
+    document.getElementById('btnJpg').disabled = false;
+  }
+
+  // Imprimir directo desde navegador
+  document.getElementById('btnPrint').addEventListener('click', function() {
+    if (vistaActual === 'vintegral') {
+      document.body.classList.add('printing-vintegral');
+    } else {
+      document.body.classList.remove('printing-vintegral');
+    }
+    window.print();
+  });
+
+  window.addEventListener('beforeprint', function() {
+    if (vistaActual === 'vintegral') {
+      document.body.classList.add('printing-vintegral');
+    }
+  });
+  window.addEventListener('afterprint', function() {
+    document.body.classList.remove('printing-vintegral');
+  });
+
+  // Generar JPG de alta calidad para compartir por WhatsApp (Web Share API o descarga directa)
+  document.getElementById('btnJpg').addEventListener('click', function() {
+    const element = document.getElementById('reportArea');
+    const isVintegral = vistaActual === 'vintegral';
+    element.classList.add('pdf-mode');
+    if (isVintegral) element.classList.add('pdf-vintegral');
+
+    const etiquetaVista = vistaActual.toUpperCase();
+    const fechaRaw = isVintegral
+      ? document.getElementById('fechaVintegral').textContent
+      : document.getElementById('fechaComparativa').textContent;
+    const fecha = fechaRaw.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 28);
+    const fileName = `Reporte_${etiquetaVista}_${fecha || 'Cauquenes'}.jpg`;
+
+    html2pdf().set({
+      margin:      [4, 5, 4, 5],
+      image:       { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' }
+    }).from(element).toCanvas().get('canvas').then((canvas) => {
+      element.classList.remove('pdf-mode', 'pdf-vintegral');
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `Reporte ${etiquetaVista} - Cauquenes`
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback en escritorio o navegadores sin Web Share de archivos: descarga directa del JPG
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/jpeg', 0.95);
+    });
+  });
+
+  // Descargar PDF ajustado a 1 hoja carta horizontal exacta en Vintegral y optimizado en Vistas 5/6
+  document.getElementById('btnPdf').addEventListener('click', async function() {
+    const btn = this;
+    const element = document.getElementById('reportArea');
+    const isVintegral = vistaActual === 'vintegral';
+
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = 'Generando PDF...';
+
+    element.classList.add('pdf-mode');
+    if (isVintegral) element.classList.add('pdf-vintegral');
+
+    const etiquetaVista = vistaActual.toUpperCase();
+    const fechaRaw = isVintegral
+      ? document.getElementById('fechaVintegral').textContent
+      : document.getElementById('fechaComparativa').textContent;
+    const fecha = fechaRaw.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 28);
+    const fileName = `Reporte_${etiquetaVista}_${fecha || 'Cauquenes'}.pdf`;
+
+    try {
+      const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+
+      if (isVintegral && jsPDFCtor) {
+        const canvas = await html2pdf().set({
+          margin:      0,
+          image:       { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' }
+        }).from(element).toCanvas().get('canvas');
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.98);
+        const pdf = new jsPDFCtor({ unit: 'mm', format: 'letter', orientation: 'landscape' });
+        const pageW = 279.4;
+        const pageH = 215.9;
+        const marginX = 4;
+        const marginY = 4;
+        const maxW = pageW - marginX * 2;
+        const maxH = pageH - marginY * 2;
+
+        // Estira al máximo disponible respetando proporción para cubrir 1 hoja sin desbordar
+        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+        const finalW = canvas.width * ratio;
+        const finalH = canvas.height * ratio;
+        const offsetX = marginX + (maxW - finalW) / 2;
+        const offsetY = marginY + (maxH - finalH) / 2;
+
+        pdf.addImage(imgData, 'JPEG', offsetX, offsetY, finalW, finalH);
+        pdf.save(fileName);
+      } else {
+        await html2pdf().set({
+          margin:      [6, 6, 6, 6],
+          filename:    fileName,
+          image:       { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
+          jsPDF:       { unit: 'mm', format: 'letter', orientation: 'landscape' },
+          pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
+        }).from(element).save();
+      }
+    } catch (err) {
+      console.error('Error al generar PDF:', err);
+      alert('No se pudo generar el PDF. Revisa la consola o usa el botón Imprimir -> Guardar como PDF.');
+    } finally {
+      element.classList.remove('pdf-mode', 'pdf-vintegral');
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+</script>
+</body>
+</html>
