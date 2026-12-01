@@ -1,4 +1,4 @@
-const CACHE_NAME = 'retail-share-cache-v1';
+const CACHE_NAME = 'retail-share-cache-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -8,7 +8,11 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
