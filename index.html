@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1086,26 +1085,34 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
       try {
-        await navigator.serviceWorker.register('sw.js');
+        const reg = await navigator.serviceWorker.register('sw.js');
+        await reg.update();
       } catch (err) {
         console.error('Error registrando Service Worker:', err);
       }
       await checkSharedFile();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkSharedFile();
     });
   }
 
   async function checkSharedFile() {
     if (!('caches' in window)) return;
     try {
-      const cache = await caches.open('retail-share-cache-v1');
-      const response = await cache.match('/shared-excel-pending');
-      if (response) {
-        const blob = await response.blob();
-        const encodedName = response.headers.get('X-File-Name');
-        const fileName = encodedName ? decodeURIComponent(encodedName) : 'reporte_compartido.xlsx';
-        const file = new File([blob], fileName, { type: blob.type });
-        await cache.delete('/shared-excel-pending');
-        handleExcelFile(file);
+      const cacheNames = await caches.keys();
+      for (const name of cacheNames) {
+        const cache = await caches.open(name);
+        const response = await cache.match('/shared-excel-pending');
+        if (response) {
+          const blob = await response.blob();
+          const encodedName = response.headers.get('X-File-Name');
+          const fileName = encodedName ? decodeURIComponent(encodedName) : 'reporte_outlook.xls';
+          const file = new File([blob], fileName, { type: blob.type });
+          await cache.delete('/shared-excel-pending');
+          handleExcelFile(file);
+          break;
+        }
       }
     } catch (err) {
       console.error('Error recuperando archivo compartido:', err);
@@ -1123,7 +1130,6 @@
     const cupon = document.getElementById('inMetaCupon').value.trim();
     const msg = document.getElementById('inMetaMensaje').value.trim();
 
-    // Formatear monto si ingresó solo números
     let montoFmt = montoRaw;
     if (montoRaw && /^\d+$/.test(montoRaw.replace(/\./g, ''))) {
       montoFmt = '$' + Number(montoRaw.replace(/\./g, '')).toLocaleString('es-CL');
@@ -1335,7 +1341,6 @@
     document.getElementById('fechaVintegral').textContent = periodoTexto;
     document.getElementById('printPeriodoVintegral').textContent = periodoTexto;
 
-    // Autocompletar fecha de meta si está vacía (día siguiente al "HASTA : DD/MM/AA")
     const inFecha = document.getElementById('inMetaFecha');
     if (!inFecha.value) {
       const mHasta = periodoTexto.match(/HASTA\s*:\s*(\d{2})\/(\d{2})\/(\d{2,4})/i);
@@ -1350,7 +1355,6 @@
       }
     }
 
-    // Autocompletar monto de meta desde hoja Meta si existe y está vacío
     const inMonto = document.getElementById('inMetaMonto');
     if (!inMonto.value) {
       const metaSheetName = workbookGlobal.SheetNames.find(s => s.toLowerCase().trim() === 'meta');
@@ -1380,11 +1384,10 @@
       return items;
     };
 
-    // Extraer datos comparativos de Vista 6 (Mes) y Vista 5 (Día)
     const trafV6 = extraerTraficoDeHoja('vista6');
     const trafV5 = extraerTraficoDeHoja('vista5');
 
-    // 1. Resumen por Caja (con comparativo Año Ant. desde Vista 6 en fila TOTAL)
+    // 1. Resumen por Caja
     const cajaRows = extractBlock('RESUMEN POR CAJA');
     document.getElementById('tblViCaja').innerHTML = cajaRows.length === 0
       ? `<tr><td colspan="11" class="left empty-msg">No se encontró la sección RESUMEN POR CAJA.</td></tr>`
@@ -1437,7 +1440,7 @@
           </tr>
         `).join('');
 
-    // 3. Resumen Venta Individual Diario (con comparativo Día vs Día desde Vista 5 en fila TOTAL)
+    // 3. Resumen Venta Individual Diario
     const diarioRows = extractBlock('RESUMEN VENTA INDIVIDUAL DIARIO');
     document.getElementById('tblViDiario').innerHTML = diarioRows.length === 0
       ? `<tr><td colspan="9" class="left empty-msg">No se encontró la sección RESUMEN VENTA INDIVIDUAL DIARIO.</td></tr>`
@@ -1874,7 +1877,6 @@
       const peores5 = allLines.filter(l => l.vDiff < 0).sort((a, b) => a.vDiff - b.vDiff).slice(0, 5);
       const mejores5 = allLines.filter(l => l.vDiff > 0).sort((a, b) => b.vDiff - a.vDiff).slice(0, 5);
 
-      // Alertas de reposición urgente (>50 unidades vendidas en el día en Vista 5, aplica a base y alerta)
       let repoBanner = '';
       if (!isVista6) {
         const highVolLines = allLines.filter(l => l.uAct > 50).sort((a, b) => b.uAct - a.uAct);
@@ -1942,7 +1944,7 @@
     document.body.classList.remove('printing-vintegral');
   });
 
-  // Generar JPG de alta calidad para compartir por WhatsApp (Web Share API o descarga directa)
+  // Generar JPG de alta calidad para compartir por WhatsApp
   document.getElementById('btnJpg').addEventListener('click', function() {
     const element = document.getElementById('reportArea');
     const isVintegral = vistaActual === 'vintegral';
@@ -1978,7 +1980,6 @@
           }
         }
 
-        // Fallback en escritorio o navegadores sin Web Share de archivos: descarga directa del JPG
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -2030,7 +2031,6 @@
         const maxW = pageW - marginX * 2;
         const maxH = pageH - marginY * 2;
 
-        // Estira al máximo disponible respetando proporción para cubrir 1 hoja sin desbordar
         const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
         const finalW = canvas.width * ratio;
         const finalH = canvas.height * ratio;
