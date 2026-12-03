@@ -1,4 +1,4 @@
-const CACHE_NAME = 'retail-share-cache-v3';
+const CACHE_NAME = 'retail-share-cache-v1';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -18,30 +18,22 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  if (event.request.method === 'POST' && (url.pathname.endsWith('index.html') || url.pathname.endsWith('/'))) {
+  // Captura cualquier envío POST hacia el origen de la app (evita error 405 en GitHub Pages)
+  if (event.request.method === 'POST' && url.origin === self.location.origin) {
     event.respondWith((async () => {
       try {
         const formData = await event.request.formData();
-        let file = formData.get('archivo_excel');
-        if (!file) {
-          for (const [, value] of formData.entries()) {
-            if (value instanceof File) {
-              file = value;
-              break;
-            }
-          }
-        }
+        const file = formData.get('archivo_excel');
         if (file) {
           const cache = await caches.open(CACHE_NAME);
-          const buffer = await file.arrayBuffer();
           const headers = new Headers({
-            'Content-Type': file.type || 'application/vnd.ms-excel',
-            'X-File-Name': encodeURIComponent(file.name || 'reporte_outlook.xls')
+            'Content-Type': file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'X-File-Name': encodeURIComponent(file.name || 'archivo_compartido.xlsx')
           });
-          await cache.put('/shared-excel-pending', new Response(buffer, { headers }));
+          await cache.put('/shared-excel-pending', new Response(file, { headers }));
         }
       } catch (err) {
-        console.error('Error en SW POST:', err);
+        console.error('Error procesando POST en SW Retail:', err);
       }
       return Response.redirect('./index.html?shared=1', 303);
     })());
