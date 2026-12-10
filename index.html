@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analizador Comercial Retail</title>
+  <title>Analizador Comercial Retail — Cauquenes</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#dc2626" />
   <link rel="apple-touch-icon" href="icono.png" />
@@ -15,6 +15,7 @@
       --card: #ffffff;
       --primary: #1e293b;
       --accent: #2563eb;
+      --accent-soft: #eff6ff;
       --border: #e2e8f0;
       --text: #1e293b;
       --muted: #64748b;
@@ -22,11 +23,15 @@
       --pos-bg: #dcfce7;
       --neg: #b91c1c;
       --neg-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.4; }
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1160px; margin: 0 auto; }
 
     /* Header */
     .topbar {
@@ -73,25 +78,14 @@
     }
     .drop-zone:hover, .drop-zone.drag-over {
       border-color: var(--accent);
-      background: #eff6ff;
+      background: var(--accent-soft);
     }
     .drop-zone.drag-over {
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
-    .drop-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .drop-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    .drop-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .drop-info { display: flex; flex-direction: column; gap: 2px; }
+    .drop-title { font-size: 0.92rem; font-weight: 700; color: var(--primary); }
+    .drop-sub { font-size: 0.8rem; color: var(--muted); }
     .btn-select {
       background: #fff;
       color: var(--accent);
@@ -103,10 +97,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .drop-zone:hover .btn-select {
-      background: var(--accent);
-      color: #fff;
-    }
+    .drop-zone:hover .btn-select { background: var(--accent); color: #fff; }
     .btn {
       background: var(--accent);
       color: #fff;
@@ -119,11 +110,20 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: opacity 0.15s ease;
     }
+    .btn:hover:not(:disabled) { opacity: 0.92; }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-pdf { background: #0f766e; }
     .btn-jpg { background: #16a34a; }
     .btn-print { background: #334155; }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 7px; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover { background: #f1f5f9; }
     .action-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
     /* Pestañas de Vistas */
@@ -131,7 +131,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .tab-btn {
       background: var(--card);
@@ -150,6 +150,50 @@
       border-color: var(--accent);
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
     }
+
+    /* Barra de exploración rápida por Departamento (Vista 5 y 6) */
+    .depto-explorer-bar {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .explorer-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .explorer-label strong { font-size: 0.92rem; color: var(--primary); }
+    .explorer-label span { font-size: 0.78rem; color: var(--muted); }
+    .explorer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 300px;
+      justify-content: flex-end;
+    }
+    .depto-select {
+      flex: 1 1 240px;
+      max-width: 380px;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #fff;
+      cursor: pointer;
+    }
+    .depto-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
 
     /* Secciones */
     .section {
@@ -174,25 +218,67 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .sub-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+    .sub-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sub-tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .sub-tab-btn.active.neg-tab { color: var(--neg); }
+    .sub-tab-btn.active.pos-tab { color: var(--pos); }
+
     .badge {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 3px 8px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .badge-alert { background: var(--neg-bg); color: var(--neg); }
     .badge-base { background: #e0e7ff; color: #1d4ed8; }
+    .badge-pos { background: var(--pos-bg); color: var(--pos); }
     .badge-repo {
-      background: #fef3c7;
-      color: #b45309;
+      background: var(--warn-bg);
+      color: var(--warn);
       border: 1px solid #f59e0b;
       padding: 2px 6px;
       border-radius: 4px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      margin-left: 6px;
+      margin-left: 5px;
       display: inline-block;
     }
+    .badge-diag {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      margin-left: 5px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .diag-sinstock { background: #ffedd5; color: #c2410c; border: 1px solid #fb923c; }
+    .diag-bajarot { background: var(--purple-bg); color: var(--purple); border: 1px solid #a78bfa; }
+
     .repo-alert-box {
       background: #fffbeb;
       border: 1px solid #fcd34d;
@@ -213,16 +299,34 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
     }
 
     /* Tablas */
     .table-wrap { overflow-x: auto; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
     th:first-child, td:first-child, th.left, td.left { text-align: left; }
     tr:hover td { background: #f8fafc; }
+    tr.clickable-row { cursor: pointer; transition: background 0.12s ease; }
+    tr.clickable-row:hover td { background: var(--accent-soft); }
+    .row-action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #e2e8f0;
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    tr.clickable-row:hover .row-action-pill {
+      background: var(--accent);
+      color: #fff;
+    }
     tr.total-row td {
       background: #f1f5f9;
       font-weight: 800;
@@ -237,34 +341,108 @@
     .pill-pos { background: var(--pos-bg); color: var(--pos); padding: 2px 6px; border-radius: 4px; font-weight: 700; }
     .pill-neg { background: var(--neg-bg); color: var(--neg); padding: 2px 6px; border-radius: 4px; font-weight: 700; }
 
+    /* Subgrupos y Acordeones de Departamentos (Sección 3) */
+    .dept-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 10px 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .dept-group-header:first-child { margin-top: 2px; }
+    .dept-group-base { background: #eef2ff; color: #1e40af; border-left: 4px solid #3b82f6; }
+    .dept-group-alert { background: #fef2f2; color: #991b1b; border-left: 4px solid #dc2626; }
+
     .depto-card {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 16px;
-      background: #fcfdff;
+      margin-bottom: 10px;
+      background: #ffffff;
+      overflow: hidden;
       page-break-inside: avoid;
+      transition: border-color 0.15s ease;
     }
-    .depto-header {
+    .depto-card.is-alert-card { border-left: 4px solid #dc2626; }
+    .depto-card.is-base-card { border-left: 4px solid #2563eb; }
+    .depto-card:hover { border-color: #94a3b8; }
+
+    .depto-summary {
+      padding: 12px 14px;
+      cursor: pointer;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
+      background: #fcfdff;
+      user-select: none;
     }
-    .depto-name { font-size: 1rem; font-weight: 800; color: var(--primary); }
-    .depto-kpis { font-size: 0.85rem; color: var(--muted); }
+    .depto-summary:hover { background: #f8fafc; }
+    .depto-title-block {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 900;
+      transition: transform 0.18s ease;
+    }
+    .depto-card.open .chevron { transform: rotate(90deg); background: var(--accent); color: #fff; }
+    .depto-name { font-size: 0.98rem; font-weight: 800; color: var(--primary); }
+
+    .depto-kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+    }
+    .kpi-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.25;
+      padding: 3px 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+    .kpi-chip-lbl { font-size: 0.67rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .kpi-chip-val { font-size: 0.82rem; font-weight: 700; color: var(--primary); }
+
+    .depto-body {
+      display: none;
+      padding: 12px 14px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .depto-card.open .depto-body { display: block; }
+
     .sub-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 14px;
     }
-    @media (min-width: 820px) {
+    @media (min-width: 860px) {
       .sub-grid { grid-template-columns: 1fr 1fr; }
     }
     .sub-box h4 {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
       margin-bottom: 6px;
       letter-spacing: 0.02em;
@@ -272,6 +450,109 @@
     .sub-box h4.bad { color: var(--neg); }
     .sub-box h4.good { color: var(--pos); }
     .empty-msg { font-size: 0.83rem; color: var(--muted); font-style: italic; padding: 8px 0; }
+
+    /* Modal Detalle Completo por Departamento */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-dialog {
+      background: #fff;
+      width: 100%;
+      max-width: 1080px;
+      max-height: 92vh;
+      border-radius: 14px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .modal-title-wrap h3 { font-size: 1.08rem; font-weight: 800; }
+    .modal-title-wrap p { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-close-modal {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-close-modal:hover { background: rgba(255,255,255,0.25); }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .modal-kpi-card .lbl { font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+    .modal-kpi-card .val { font-size: 1.05rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .modal-kpi-card .sub { font-size: 0.78rem; margin-top: 2px; }
+
+    .modal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-search {
+      padding: 7px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      min-width: 200px;
+    }
+    .modal-search:focus { outline: none; border-color: var(--accent); }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: #e2e8f0; color: var(--primary); }
+    th.sort-active { color: var(--accent); background: #eff6ff; }
+    .legend-diag {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
 
     /* Formulario de Meta Diaria para Vintegral */
     .meta-form-card {
@@ -296,17 +577,8 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .field-group label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .field-group input, .field-group textarea {
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
@@ -315,46 +587,16 @@
       color: var(--text);
       background: #f8fafc;
     }
-    .field-group input:focus, .field-group textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #fff;
-    }
+    .field-group input:focus, .field-group textarea:focus { outline: none; border-color: var(--accent); background: #fff; }
 
     /* Diseño Hoja Carta Impresa Vintegral */
-    .vi-sheet-header {
-      display: none;
-      text-align: center;
-      margin-bottom: 8px;
-    }
-    .vi-sheet-header h2 {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: #000;
-    }
-    .vi-sheet-header .sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: #111;
-      margin-top: 2px;
-    }
-    .vi-sheet-header .suc {
-      font-size: 11px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
+    .vi-sheet-header { display: none; text-align: center; margin-bottom: 8px; }
+    .vi-sheet-header h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: #000; }
+    .vi-sheet-header .sub { font-size: 11px; font-weight: 700; color: #111; margin-top: 2px; }
+    .vi-sheet-header .suc { font-size: 11px; font-weight: 800; margin-top: 2px; }
 
-    .vi-mid-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-    @media (max-width: 780px) {
-      .vi-mid-grid { grid-template-columns: 1fr; }
-    }
+    .vi-mid-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: stretch; }
+    @media (max-width: 780px) { .vi-mid-grid { grid-template-columns: 1fr; } }
 
     .meta-display-box {
       border: 1.5px solid #334155;
@@ -366,29 +608,10 @@
       justify-content: center;
       gap: 6px;
     }
-    .meta-display-box .meta-headline {
-      font-size: 1.18rem;
-      font-weight: 900;
-      color: #0f172a;
-      letter-spacing: 0.01em;
-    }
-    .meta-display-box .meta-capt {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #1e293b;
-    }
-    .meta-display-box .meta-line {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #334155;
-    }
-    .meta-display-box .meta-cupon {
-      margin-top: 6px;
-      font-size: 0.96rem;
-      font-weight: 900;
-      color: #0f172a;
-      text-transform: uppercase;
-    }
+    .meta-display-box .meta-headline { font-size: 1.18rem; font-weight: 900; color: #0f172a; letter-spacing: 0.01em; }
+    .meta-display-box .meta-capt { font-size: 1.05rem; font-weight: 800; color: #1e293b; }
+    .meta-display-box .meta-line { font-size: 0.92rem; font-weight: 700; color: #334155; }
+    .meta-display-box .meta-cupon { margin-top: 6px; font-size: 0.96rem; font-weight: 900; color: #0f172a; text-transform: uppercase; }
     .meta-display-box .meta-custom-msg {
       margin-top: 4px;
       padding-top: 6px;
@@ -399,337 +622,92 @@
       white-space: pre-wrap;
     }
 
-    .vi-bottom-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      align-items: start;
-    }
-    @media (max-width: 780px) {
-      .vi-bottom-grid { grid-template-columns: 1fr; }
-    }
-    .vi-traffic-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .vi-traffic-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 780px) {
-      .vi-traffic-grid { grid-template-columns: 1fr; }
-    }
+    .vi-bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 780px) { .vi-bottom-grid { grid-template-columns: 1fr; } }
+    .vi-traffic-stack { display: flex; flex-direction: column; gap: 10px; }
 
-    /* Estilos específicos para PDF */
+    /* Estilos específicos para PDF / Exportación */
+    .no-export { }
     .pdf-mode { background: #fff; color: #000; }
+    .pdf-mode .no-export { display: none !important; }
+    .pdf-mode .depto-body { display: block !important; }
     .pdf-mode .table-wrap { overflow: visible; }
     .pdf-mode .section { box-shadow: none; padding: 10px 12px; margin-bottom: 10px; }
     .pdf-mode .section-title { font-size: 0.9rem; margin-bottom: 8px; padding-bottom: 4px; }
     .pdf-mode table { font-size: 0.72rem; }
     .pdf-mode th, .pdf-mode td { padding: 4px 6px; }
-    .pdf-mode .depto-card { padding: 10px; margin-bottom: 10px; }
+    .pdf-mode .depto-card { margin-bottom: 10px; }
+    .pdf-mode .depto-summary { padding: 8px 10px; }
+    .pdf-mode .depto-body { padding: 8px 10px; }
     .pdf-mode .sub-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Formato Carta Horizontal (Landscape) calibrado para caber 100% en 1 hoja sin salto */
-    .pdf-mode.pdf-vintegral {
-      background: #fff;
-      color: #000;
-      padding: 0;
-      margin: 0;
-      line-height: 1.15;
-      width: 100%;
-    }
-    .pdf-mode.pdf-vintegral .vi-sheet-header {
-      display: block;
-      margin-bottom: 4px;
-    }
-    .pdf-mode.pdf-vintegral .vi-sheet-header h2 {
-      font-size: 13px;
-      line-height: 1.15;
-    }
+    /* Formato Carta Horizontal (Landscape) Vintegral */
+    .pdf-mode.pdf-vintegral { background: #fff; color: #000; padding: 0; margin: 0; line-height: 1.15; width: 100%; }
+    .pdf-mode.pdf-vintegral .vi-sheet-header { display: block; margin-bottom: 4px; }
+    .pdf-mode.pdf-vintegral .vi-sheet-header h2 { font-size: 13px; line-height: 1.15; }
     .pdf-mode.pdf-vintegral .vi-sheet-header .sub,
-    .pdf-mode.pdf-vintegral .vi-sheet-header .suc {
-      font-size: 10.5px;
-      margin-top: 1px;
-      line-height: 1.15;
-    }
-    .pdf-mode.pdf-vintegral .section {
-      border: none;
-      box-shadow: none;
-      border-radius: 0;
-      padding: 0;
-      margin-bottom: 6px;
-    }
-    .pdf-mode.pdf-vintegral .section:last-child {
-      margin-bottom: 0;
-    }
-    .pdf-mode.pdf-vintegral .section-title {
-      display: none;
-    }
-    .pdf-mode.pdf-vintegral table {
-      font-size: 9.4px;
-      border: 1px solid #000;
-      line-height: 1.15;
-    }
-    .pdf-mode.pdf-vintegral th,
-    .pdf-mode.pdf-vintegral td {
-      padding: 2.5px 5px;
-      border: 1px solid #444;
-      color: #000;
-    }
-    .pdf-mode.pdf-vintegral th {
-      background: #d9d9d9 !important;
-      color: #000 !important;
-      font-weight: 800;
-      font-size: 9px;
-    }
-    .pdf-mode.pdf-vintegral tr.total-row td {
-      background: #e6e6e6 !important;
-      color: #000 !important;
-      font-weight: 800;
-      border-top: 1.5px solid #000;
-      border-bottom: 1.5px solid #000;
-    }
-    .pdf-mode.pdf-vintegral .vi-mid-grid {
-      grid-template-columns: 1.12fr 1fr;
-      gap: 14px;
-      align-items: center;
-    }
-    .pdf-mode.pdf-vintegral .meta-display-box {
-      border: none;
-      background: transparent;
-      padding: 3px 8px;
-      gap: 2.5px;
-    }
-    .pdf-mode.pdf-vintegral .meta-display-box .meta-headline {
-      font-size: 17.5px;
-      color: #000;
-      line-height: 1.15;
-    }
-    .pdf-mode.pdf-vintegral .meta-display-box .meta-capt {
-      font-size: 14.5px;
-      color: #000;
-      line-height: 1.15;
-    }
-    .pdf-mode.pdf-vintegral .meta-display-box .meta-line {
-      font-size: 12.2px;
-      color: #000;
-      line-height: 1.15;
-    }
-    .pdf-mode.pdf-vintegral .meta-display-box .meta-cupon {
-      font-size: 12.6px;
-      color: #000;
-      margin-top: 2.5px;
-      line-height: 1.15;
-    }
-    .pdf-mode.pdf-vintegral .meta-display-box .meta-custom-msg {
-      font-size: 11.2px;
-      color: #000;
-      border-top: 1px solid #666;
-      margin-top: 2.5px;
-      padding-top: 2.5px;
-      line-height: 1.15;
-    }
-    .pdf-mode.pdf-vintegral .vi-bottom-grid {
-      grid-template-columns: 1.08fr 1fr;
-      gap: 12px;
-      align-items: stretch;
-      margin-top: 0;
-    }
+    .pdf-mode.pdf-vintegral .vi-sheet-header .suc { font-size: 10.5px; margin-top: 1px; line-height: 1.15; }
+    .pdf-mode.pdf-vintegral .section { border: none; box-shadow: none; border-radius: 0; padding: 0; margin-bottom: 6px; }
+    .pdf-mode.pdf-vintegral .section:last-child { margin-bottom: 0; }
+    .pdf-mode.pdf-vintegral .section-title { display: none; }
+    .pdf-mode.pdf-vintegral table { font-size: 9.4px; border: 1px solid #000; line-height: 1.15; }
+    .pdf-mode.pdf-vintegral th, .pdf-mode.pdf-vintegral td { padding: 2.5px 5px; border: 1px solid #444; color: #000; }
+    .pdf-mode.pdf-vintegral th { background: #d9d9d9 !important; color: #000 !important; font-weight: 800; font-size: 9px; }
+    .pdf-mode.pdf-vintegral tr.total-row td { background: #e6e6e6 !important; color: #000 !important; font-weight: 800; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; }
+    .pdf-mode.pdf-vintegral .vi-mid-grid { grid-template-columns: 1.12fr 1fr; gap: 14px; align-items: center; }
+    .pdf-mode.pdf-vintegral .meta-display-box { border: none; background: transparent; padding: 3px 8px; gap: 2.5px; }
+    .pdf-mode.pdf-vintegral .meta-display-box .meta-headline { font-size: 17.5px; color: #000; line-height: 1.15; }
+    .pdf-mode.pdf-vintegral .meta-display-box .meta-capt { font-size: 14.5px; color: #000; line-height: 1.15; }
+    .pdf-mode.pdf-vintegral .meta-display-box .meta-line { font-size: 12.2px; color: #000; line-height: 1.15; }
+    .pdf-mode.pdf-vintegral .meta-display-box .meta-cupon { font-size: 12.6px; color: #000; margin-top: 2.5px; line-height: 1.15; }
+    .pdf-mode.pdf-vintegral .meta-display-box .meta-custom-msg { font-size: 11.2px; color: #000; border-top: 1px solid #666; margin-top: 2.5px; padding-top: 2.5px; line-height: 1.15; }
+    .pdf-mode.pdf-vintegral .vi-bottom-grid { grid-template-columns: 1.08fr 1fr; gap: 12px; align-items: stretch; margin-top: 0; }
     .pdf-mode.pdf-vintegral .vi-traffic-stack,
-    .pdf-mode.pdf-vintegral .vi-right-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .pdf-mode.pdf-vintegral .vi-traffic-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 2px;
-    }
-    .pdf-mode.pdf-vintegral .vi-traffic-box h4 {
-      font-size: 9.5px;
-      margin-bottom: 1px;
-      color: #000;
-    }
+    .pdf-mode.pdf-vintegral .vi-right-stack { display: flex; flex-direction: column; gap: 5px; }
 
-    /* Impresión directa desde el navegador (Ctrl+P / Botón Imprimir) optimizada para Carta Horizontal */
+    /* Impresión directa */
     @media print {
-      @page {
-        size: letter landscape;
-        margin: 4mm;
-      }
-      body {
-        background: #fff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .container {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-      }
-      .topbar, .controls, .tabs, #viMetaControls {
-        display: none !important;
-      }
-      .table-wrap {
-        overflow: visible !important;
-      }
+      @page { size: letter landscape; margin: 4mm; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; }
+      .topbar, .controls, .tabs, #viMetaControls, .no-export, .modal-backdrop { display: none !important; }
+      .table-wrap { overflow: visible !important; }
+      .depto-body { display: block !important; }
 
-      /* VINTEGRAL: Calibrado al 84% (zoom: 0.84) con fuente nítida para caber al 100% en 1 hoja carta horizontal */
-      body.printing-vintegral #reportArea {
-        padding: 0;
-        line-height: 1.12;
-        zoom: 0.84;
-      }
-      body.printing-vintegral .vi-sheet-header {
-        display: block !important;
-        margin-bottom: 3pt;
-      }
-      body.printing-vintegral .vi-sheet-header h2 {
-        font-size: 12.5pt;
-      }
+      body.printing-vintegral #reportArea { padding: 0; line-height: 1.12; zoom: 0.84; }
+      body.printing-vintegral .vi-sheet-header { display: block !important; margin-bottom: 3pt; }
+      body.printing-vintegral .vi-sheet-header h2 { font-size: 12.5pt; }
       body.printing-vintegral .vi-sheet-header .sub,
-      body.printing-vintegral .vi-sheet-header .suc {
-        font-size: 9.5pt;
-        margin-top: 1pt;
-      }
-      body.printing-vintegral .section {
-        border: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        margin-bottom: 5pt !important;
-      }
-      body.printing-vintegral .section:last-child {
-        margin-bottom: 0 !important;
-      }
-      body.printing-vintegral .section-title {
-        display: none !important;
-      }
-      body.printing-vintegral table {
-        font-size: 8.8pt !important;
-        border: 1px solid #000 !important;
-      }
-      body.printing-vintegral th {
-        font-size: 8.2pt !important;
-        padding: 2pt 4pt !important;
-        border: 1px solid #444 !important;
-        background: #d9d9d9 !important;
-        color: #000 !important;
-      }
-      body.printing-vintegral td {
-        padding: 2pt 4pt !important;
-        border: 1px solid #444 !important;
-        color: #000 !important;
-      }
-      body.printing-vintegral tr.total-row td {
-        background: #e6e6e6 !important;
-        color: #000 !important;
-        border-top: 1.5px solid #000 !important;
-        border-bottom: 1.5px solid #000 !important;
-      }
-      body.printing-vintegral .vi-mid-grid {
-        grid-template-columns: 1.12fr 1fr !important;
-        gap: 14pt !important;
-        align-items: center !important;
-      }
-      body.printing-vintegral .meta-display-box {
-        border: none !important;
-        background: transparent !important;
-        padding: 2pt 6pt !important;
-        gap: 2pt !important;
-      }
-      body.printing-vintegral .meta-display-box .meta-headline {
-        font-size: 15.5pt !important;
-        color: #000 !important;
-      }
-      body.printing-vintegral .meta-display-box .meta-capt {
-        font-size: 13pt !important;
-        color: #000 !important;
-      }
-      body.printing-vintegral .meta-display-box .meta-line {
-        font-size: 10.8pt !important;
-        color: #000 !important;
-      }
-      body.printing-vintegral .meta-display-box .meta-cupon {
-        font-size: 11.2pt !important;
-        color: #000 !important;
-        margin-top: 2pt !important;
-      }
-      body.printing-vintegral .meta-display-box .meta-custom-msg {
-        font-size: 9.8pt !important;
-        color: #000 !important;
-        border-top: 1px solid #666 !important;
-        margin-top: 2pt !important;
-        padding-top: 2pt !important;
-      }
-      body.printing-vintegral .vi-bottom-grid {
-        grid-template-columns: 1.08fr 1fr !important;
-        gap: 12pt !important;
-      }
+      body.printing-vintegral .vi-sheet-header .suc { font-size: 9.5pt; margin-top: 1pt; }
+      body.printing-vintegral .section { border: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin-bottom: 5pt !important; }
+      body.printing-vintegral .section:last-child { margin-bottom: 0 !important; }
+      body.printing-vintegral .section-title { display: none !important; }
+      body.printing-vintegral table { font-size: 8.8pt !important; border: 1px solid #000 !important; }
+      body.printing-vintegral th { font-size: 8.2pt !important; padding: 2pt 4pt !important; border: 1px solid #444 !important; background: #d9d9d9 !important; color: #000 !important; }
+      body.printing-vintegral td { padding: 2pt 4pt !important; border: 1px solid #444 !important; color: #000 !important; }
+      body.printing-vintegral tr.total-row td { background: #e6e6e6 !important; color: #000 !important; border-top: 1.5px solid #000 !important; border-bottom: 1.5px solid #000 !important; }
+      body.printing-vintegral .vi-mid-grid { grid-template-columns: 1.12fr 1fr !important; gap: 14pt !important; align-items: center !important; }
+      body.printing-vintegral .meta-display-box { border: none !important; background: transparent !important; padding: 2pt 6pt !important; gap: 2pt !important; }
+      body.printing-vintegral .meta-display-box .meta-headline { font-size: 15.5pt !important; color: #000 !important; }
+      body.printing-vintegral .meta-display-box .meta-capt { font-size: 13pt !important; color: #000 !important; }
+      body.printing-vintegral .meta-display-box .meta-line { font-size: 10.8pt !important; color: #000 !important; }
+      body.printing-vintegral .meta-display-box .meta-cupon { font-size: 11.2pt !important; color: #000 !important; margin-top: 2pt !important; }
+      body.printing-vintegral .meta-display-box .meta-custom-msg { font-size: 9.8pt !important; color: #000 !important; border-top: 1px solid #666 !important; margin-top: 2pt !important; padding-top: 2pt !important; }
+      body.printing-vintegral .vi-bottom-grid { grid-template-columns: 1.08fr 1fr !important; gap: 12pt !important; }
       body.printing-vintegral .vi-traffic-stack,
-      body.printing-vintegral .vi-right-stack {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 4pt !important;
-      }
+      body.printing-vintegral .vi-right-stack { display: flex !important; flex-direction: column !important; gap: 4pt !important; }
 
-      /* VISTA 5 Y VISTA 6: Aprovechar ancho completo y evitar saltos con espacios en blanco */
-      body:not(.printing-vintegral) #reportArea {
-        font-size: 8.5pt;
-        line-height: 1.2;
-      }
-      body:not(.printing-vintegral) .section {
-        padding: 8pt 10pt !important;
-        margin-bottom: 8pt !important;
-        box-shadow: none !important;
-        page-break-inside: auto !important;
-      }
-      body:not(.printing-vintegral) .section-title {
-        font-size: 10pt !important;
-        margin-bottom: 6pt !important;
-        padding-bottom: 4pt !important;
-        page-break-after: avoid !important;
-      }
-      body:not(.printing-vintegral) table {
-        font-size: 8pt !important;
-      }
-      body:not(.printing-vintegral) th,
-      body:not(.printing-vintegral) td {
-        padding: 2.5pt 4pt !important;
-      }
-      body:not(.printing-vintegral) .depto-card {
-        padding: 7pt 9pt !important;
-        margin-bottom: 7pt !important;
-        page-break-inside: avoid !important;
-      }
-      body:not(.printing-vintegral) .depto-header {
-        margin-bottom: 4pt !important;
-      }
-      body:not(.printing-vintegral) .depto-name {
-        font-size: 9.5pt !important;
-      }
-      body:not(.printing-vintegral) .depto-kpis {
-        font-size: 8pt !important;
-      }
-      body:not(.printing-vintegral) .sub-grid {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 8pt !important;
-      }
-      body:not(.printing-vintegral) .sub-box h4 {
-        font-size: 7.5pt !important;
-        margin-bottom: 3pt !important;
-      }
-      body:not(.printing-vintegral) .repo-alert-box {
-        padding: 3pt 6pt !important;
-        margin-bottom: 4pt !important;
-        font-size: 7.5pt !important;
-      }
+      body:not(.printing-vintegral) #reportArea { font-size: 8.5pt; line-height: 1.2; }
+      body:not(.printing-vintegral) .section { padding: 8pt 10pt !important; margin-bottom: 8pt !important; box-shadow: none !important; page-break-inside: auto !important; }
+      body:not(.printing-vintegral) .section-title { font-size: 10pt !important; margin-bottom: 6pt !important; padding-bottom: 4pt !important; page-break-after: avoid !important; }
+      body:not(.printing-vintegral) table { font-size: 8pt !important; }
+      body:not(.printing-vintegral) th, body:not(.printing-vintegral) td { padding: 2.5pt 4pt !important; }
+      body:not(.printing-vintegral) .depto-card { margin-bottom: 7pt !important; page-break-inside: avoid !important; }
+      body:not(.printing-vintegral) .depto-summary { padding: 6pt 8pt !important; }
+      body:not(.printing-vintegral) .depto-body { padding: 6pt 8pt !important; }
+      body:not(.printing-vintegral) .sub-grid { grid-template-columns: 1fr 1fr !important; gap: 8pt !important; }
+      body:not(.printing-vintegral) .sub-box h4 { font-size: 7.5pt !important; margin-bottom: 3pt !important; }
+      body:not(.printing-vintegral) .repo-alert-box { padding: 3pt 6pt !important; margin-bottom: 4pt !important; font-size: 7.5pt !important; }
     }
   </style>
 </head>
@@ -763,6 +741,20 @@
       <button class="tab-btn active" data-vista="vista5">Vista 5 • Comparativo Día a Día</button>
       <button class="tab-btn" data-vista="vista6">Vista 6 • Acumulado Mes vs Año Ant.</button>
       <button class="tab-btn" data-vista="vintegral">Vintegral • Cajas, Vendedores y Meta</button>
+    </div>
+
+    <!-- Menú Selector por Departamento (solo visible en Vista 5 y Vista 6, oculto al exportar) -->
+    <div id="deptoExplorerBar" class="depto-explorer-bar no-export" style="display:none;">
+      <div class="explorer-label">
+        <strong>Explorar cualquier Departamento</strong>
+        <span>Selecciona un departamento válido (excluye E-COMM, Misceláneos, Otros Negocios y stock &lt; 50 un.)</span>
+      </div>
+      <div class="explorer-controls">
+        <select id="deptoSelector" class="depto-select">
+          <option value="">-- Seleccionar departamento --</option>
+        </select>
+        <button type="button" id="btnAbrirDeptoSel" class="btn btn-sm" disabled>Ver líneas</button>
+      </div>
     </div>
 
     <!-- Formulario editable solo visible en Vintegral (no se imprime en PDF) -->
@@ -833,8 +825,14 @@
 
         <div class="section">
           <div class="section-title">
-            <span>2. Top Departamentos con Peor Desempeño (Caídas)</span>
-            <span class="badge badge-alert">Ordenado por mayor pérdida ($) • Stock ≥ 50 un.</span>
+            <span id="tituloTopDeptos">2. Top Departamentos Negativos (Caídas)</span>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="sub-tabs no-export">
+                <button type="button" class="sub-tab-btn neg-tab active" data-topmode="neg">▼ Top Negativos</button>
+                <button type="button" class="sub-tab-btn pos-tab" data-topmode="pos">▲ Top Positivos</button>
+              </div>
+              <span id="badgeTopDeptos" class="badge badge-alert">Pincha un depto para ver líneas • Stock ≥ 50 un.</span>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -849,17 +847,28 @@
                   <th>Stock Act.</th>
                   <th>Dif. Stock (un.)</th>
                   <th>Var. Stock %</th>
+                  <th class="no-export" style="text-align:center;">Detalle</th>
                 </tr>
               </thead>
-              <tbody id="tblPeoresDeptos"></tbody>
+              <tbody id="tblTopDeptos"></tbody>
             </table>
           </div>
         </div>
 
         <div class="section">
           <div class="section-title">
-            <span>3. Análisis por Departamentos y Líneas</span>
-            <span id="subtituloAlertas" style="font-size:0.78rem; color:var(--muted); font-weight:500;">Base (5 deptos) + Alertas (caída &gt; 15% o &gt; $300.000)</span>
+            <div>
+              <span>3. Panel de Seguimiento: Base + Alertas Automáticas</span>
+              <div id="subtituloAlertas" style="font-size:0.76rem; color:var(--muted); font-weight:500; margin-top:2px;">Base (5 deptos) + Alertas (caída &gt; 15% o &gt; $300.000)</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" class="no-export">
+              <div class="sub-tabs">
+                <button type="button" class="sub-tab-btn active" data-alertfilter="all">Todos</button>
+                <button type="button" class="sub-tab-btn" data-alertfilter="base">Base (5)</button>
+                <button type="button" class="sub-tab-btn neg-tab" data-alertfilter="alerts">Solo Alertas</button>
+              </div>
+              <button type="button" id="btnToggleAllCards" class="btn btn-sm btn-outline">Expandir todos</button>
+            </div>
           </div>
           <div id="deptosDetalleContainer"></div>
         </div>
@@ -867,14 +876,12 @@
 
       <!-- Contenedor Vintegral -->
       <div id="viewVintegral" style="display:none;">
-        <!-- Encabezado oficial para impresión PDF -->
         <div class="vi-sheet-header">
           <h2>VENTAS POR SUCURSAL (INTEGRAL)</h2>
           <div class="sub" id="printPeriodoVintegral"></div>
           <div class="suc">** CAUQUENES L</div>
         </div>
 
-        <!-- 1. Resumen por Caja -->
         <div class="section">
           <div class="section-title">
             <span>1. Resumen por Caja</span>
@@ -905,7 +912,6 @@
           </div>
         </div>
 
-        <!-- 2. Bloque Medio: Venta Distribuida por Vendedor + Cuadro Meta Diaria -->
         <div class="section">
           <div class="section-title">
             <span>2. Venta Distribuida por Vendedor &amp; Meta Diaria</span>
@@ -937,7 +943,6 @@
           </div>
         </div>
 
-        <!-- 3. Resumen Venta Individual Diario -->
         <div class="section">
           <div class="section-title">
             <span>3. Resumen Venta Individual Diario</span>
@@ -963,14 +968,12 @@
           </div>
         </div>
 
-        <!-- 4. Tráfico, Conversión y Cumplimiento de Meta Mensual -->
         <div class="section">
           <div class="section-title">
             <span>4. Tráfico, Conversión y Cumplimiento de Meta (Hoja Meta)</span>
             <span class="badge badge-base">Automático desde Excel</span>
           </div>
           <div class="vi-bottom-grid">
-            <!-- Columna Izquierda: Tráfico Mes y Día Anterior -->
             <div class="vi-traffic-stack">
               <div class="table-wrap">
                 <table>
@@ -1015,7 +1018,6 @@
               </div>
             </div>
 
-            <!-- Columna Derecha: Cumplimiento de Meta + Ticket Promedio Diario y Mensual -->
             <div class="vi-right-stack" style="display:flex; flex-direction:column; gap:10px;">
               <div class="table-wrap">
                 <table>
@@ -1060,9 +1062,84 @@
   </div>
 </div>
 
+<!-- Modal Detalle Completo de Departamento -->
+<div id="deptoModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalDeptoTitle">Departamento</h3>
+        <p id="modalDeptoSubtitle">Comparativo por líneas vs. año anterior</p>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" id="btnModalJpg" class="btn btn-sm btn-jpg">Compartir JPG Depto</button>
+        <button type="button" id="btnCloseModal" class="btn-close-modal" title="Cerrar">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalExportArea">
+      <div id="modalKpiGrid" class="modal-kpi-grid"></div>
+      <div id="modalRepoBanner"></div>
+
+      <div class="modal-toolbar no-export">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab-btn active" data-linefilter="all">Todas</button>
+          <button type="button" class="sub-tab-btn neg-tab" data-linefilter="neg">Solo Negativas</button>
+          <button type="button" class="sub-tab-btn pos-tab" data-linefilter="pos">Solo Positivas</button>
+        </div>
+        <input type="text" id="modalLineSearch" class="modal-search" placeholder="Buscar línea..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left sortable" data-sort="linea">Línea ↕</th>
+              <th class="sortable" data-sort="vAct">Vta. Act. ↕</th>
+              <th class="sortable" data-sort="vAnt">Vta. Ant. ↕</th>
+              <th class="sortable sort-active" data-sort="vDiff">Dif. ($) ↕</th>
+              <th class="sortable" data-sort="vPct">Var. % ↕</th>
+              <th class="sortable" data-sort="uAct">Un. Vta ↕</th>
+              <th class="sortable" data-sort="uDiff">Dif. Un. ↕</th>
+              <th class="sortable" data-sort="sAct">Stock Act. ↕</th>
+              <th class="sortable" data-sort="sDiff">Dif. Stk ↕</th>
+              <th class="sortable" data-sort="sPct">Var. Stk % ↕</th>
+            </tr>
+          </thead>
+          <tbody id="modalLinesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="legend-diag">
+        <span><span class="badge-diag diag-sinstock">SIN STOCK</span> Caída en venta con baja fuerte de stock (&le; -20% o stock &le; 10 un.)</span>
+        <span><span class="badge-diag diag-bajarot">BAJA ROTACIÓN</span> Caída en venta pese a mantener o aumentar stock vs. año anterior</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   let workbookGlobal = null;
   let vistaActual = 'vista5';
+
+  // Estado dinámico de Vista 5 / Vista 6
+  let evolutivoState = {
+    isVista6: false,
+    fechaTexto: '',
+    deptos: [],
+    linesByDepto: {},
+    targetList: [],
+    topMode: 'neg',        // 'neg' | 'pos'
+    alertFilter: 'all',    // 'all' | 'base' | 'alerts'
+    allExpanded: false
+  };
+
+  // Estado del modal de departamento
+  let modalState = {
+    deptoName: null,
+    filter: 'all',         // 'all' | 'neg' | 'pos'
+    search: '',
+    sortKey: 'vDiff',
+    sortAsc: true
+  };
 
   const fmtCLP = (n) => {
     if (n === null || n === undefined || isNaN(n)) return '$0';
@@ -1117,6 +1194,17 @@
     } catch (err) {
       console.error('Error recuperando archivo compartido:', err);
     }
+  }
+
+  function getDiagBadge(l) {
+    if (l.vDiff >= 0) return '';
+    if (l.sAct <= 10 || l.sPct <= -20) {
+      return '<span class="badge-diag diag-sinstock" title="Caída acompañada de falta o baja fuerte de stock">SIN STOCK</span>';
+    }
+    if (l.sDiff >= 0 && l.sAct > 10) {
+      return '<span class="badge-diag diag-bajarot" title="Hay stock igual o superior al año anterior pero vende menos">BAJA ROTACIÓN</span>';
+    }
+    return '';
   }
 
   // Actualizar en vivo el cuadro de Meta Diaria
@@ -1203,9 +1291,7 @@
 
   dropZone.addEventListener('drop', (e) => {
     const files = e.dataTransfer.files;
-    if (files && files.length > 0) {
-      handleExcelFile(files[0]);
-    }
+    if (files && files.length > 0) handleExcelFile(files[0]);
   });
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1233,6 +1319,7 @@
 
     if (vistaKey === 'vintegral') {
       document.getElementById('viewEvolutivo').style.display = 'none';
+      document.getElementById('deptoExplorerBar').style.display = 'none';
       document.getElementById('viewVintegral').style.display = 'block';
       document.getElementById('viMetaControls').style.display = 'block';
       document.getElementById('subtituloVista').textContent = 'Vintegral — Resumen por Caja, Venta Distribuida, Meta Diaria y Tráfico';
@@ -1241,6 +1328,7 @@
     }
 
     document.getElementById('viewEvolutivo').style.display = 'block';
+    document.getElementById('deptoExplorerBar').style.display = 'flex';
     document.getElementById('viewVintegral').style.display = 'none';
     document.getElementById('viMetaControls').style.display = 'none';
 
@@ -1252,8 +1340,8 @@
       ? '1. Resumen General Acumulado del Mes'
       : '1. Resumen General del Día';
     document.getElementById('subtituloAlertas').textContent = isVista6
-      ? 'Base (5 deptos) + Alertas (caída > 15% o > $1.000.000) • Excluye E-COMM y stock < 50 un.'
-      : 'Base (5 deptos) + Alertas (caída > 15% o > $300.000) • Excluye E-COMM y stock < 50 un.';
+      ? 'Base (5 deptos) + Alertas automáticas (caída > 15% o > $1.000.000) • Excluye E-COMM y stock < 50 un.'
+      : 'Base (5 deptos) + Alertas automáticas (caída > 15% o > $300.000) • Excluye E-COMM y stock < 50 un.';
 
     procesarEvolutivo(rows, isVista6);
   }
@@ -1387,7 +1475,6 @@
     const trafV6 = extraerTraficoDeHoja('vista6');
     const trafV5 = extraerTraficoDeHoja('vista5');
 
-    // 1. Resumen por Caja
     const cajaRows = extractBlock('RESUMEN POR CAJA');
     document.getElementById('tblViCaja').innerHTML = cajaRows.length === 0
       ? `<tr><td colspan="11" class="left empty-msg">No se encontró la sección RESUMEN POR CAJA.</td></tr>`
@@ -1428,7 +1515,6 @@
           `;
         }).join('');
 
-    // 2. Resumen Venta Distribuido por Vendedor
     const distRows = extractBlock('RESUMEN VENTA DISTRIBUIDO POR VENDEDOR');
     document.getElementById('tblViDistribuido').innerHTML = distRows.length === 0
       ? `<tr><td colspan="3" class="left empty-msg">No se encontró la sección RESUMEN VENTA DISTRIBUIDO POR VENDEDOR.</td></tr>`
@@ -1440,7 +1526,6 @@
           </tr>
         `).join('');
 
-    // 3. Resumen Venta Individual Diario
     const diarioRows = extractBlock('RESUMEN VENTA INDIVIDUAL DIARIO');
     document.getElementById('tblViDiario').innerHTML = diarioRows.length === 0
       ? `<tr><td colspan="9" class="left empty-msg">No se encontró la sección RESUMEN VENTA INDIVIDUAL DIARIO.</td></tr>`
@@ -1476,7 +1561,6 @@
           `;
         }).join('');
 
-    // 4. Tráfico y Conversión desde Vista 6 (Mes) y Vista 5 (Día Anterior)
     const meses = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
     if (trafV6) {
       let mesTitulo = 'MES ACTUAL';
@@ -1503,9 +1587,7 @@
     if (trafV5) {
       let diaTitulo = 'DÍA ANTERIOR';
       const mDia = trafV5.fechaStr.match(/DIA ACTUAL\s*:\s*[a-zA-ZáéíóúÁÉÍÓÚ]+\s*(\d{2})\/(\d{2})/i);
-      if (mDia) {
-        diaTitulo = `${mDia[1]}-${mDia[2]}`;
-      }
+      if (mDia) diaTitulo = `${mDia[1]}-${mDia[2]}`;
       document.getElementById('thTransDia').textContent = `Transacciones ${diaTitulo}`;
       document.getElementById('tblViTrafficDia').innerHTML = `
         <tr>
@@ -1521,7 +1603,6 @@
       document.getElementById('tblViTrafficDia').innerHTML = `<tr><td colspan="6" class="left empty-msg">Sin datos de Vista 5</td></tr>`;
     }
 
-    // 4b. Ticket Promedio Diario (Vista 5) y Acumulado Mes (Vista 6)
     const tblTicketEl = document.getElementById('tblViTicketPromedio');
     const buildTicketRow = (label, traf, fallbackLabel) => {
       if (!traf || (!traf.trxAct && !traf.trxAnt)) {
@@ -1550,9 +1631,7 @@
     const labelTicketMes = (() => {
       if (trafV6 && trafV6.fechaStr) {
         const mMes = trafV6.fechaStr.match(/\d{2}\/(\d{2})\/\d{4}/);
-        if (mMes && meses[parseInt(mMes[1], 10) - 1]) {
-          return `Mes ${meses[parseInt(mMes[1], 10) - 1]}`;
-        }
+        if (mMes && meses[parseInt(mMes[1], 10) - 1]) return `Mes ${meses[parseInt(mMes[1], 10) - 1]}`;
       }
       return 'Mes (Vista 6)';
     })();
@@ -1561,7 +1640,6 @@
       buildTicketRow(labelTicketDia, trafV5, 'Vista 5') +
       buildTicketRow(labelTicketMes, trafV6, 'Vista 6');
 
-    // 5. Cumplimiento de Meta desde hoja Meta
     const metaSheetName = workbookGlobal.SheetNames.find(s => s.toLowerCase().trim() === 'meta');
     const tblMetaEl = document.getElementById('tblViMetaResumen');
     if (metaSheetName) {
@@ -1577,7 +1655,6 @@
 
         const diffAlDia = ventaAcum - metaAlDia;
         const pctAlDia = metaAlDia !== 0 ? (ventaAcum / metaAlDia) * 100 : 0;
-
         const diffMes = ventaAcum - metaMes;
         const pctMes = metaMes !== 0 ? (ventaAcum / metaMes) * 100 : 0;
 
@@ -1615,19 +1692,15 @@
   }
 
   function procesarEvolutivo(rows, isVista6) {
-    // 1. Fechas / Períodos comparativos (fila índice 2)
     const fechaTexto = (rows[2] && rows[2][0]) ? String(rows[2][0]).trim() : 'Comparativo';
     document.getElementById('fechaComparativa').textContent = fechaTexto;
 
-    // Detectar dinámicamente posiciones de columnas en bloque AREA-DEPTO
     const colsArea = detectarColumnasEvolutivo(rows, 0, 10);
 
-    // Buscar fila TOTAL AREA
     let idxTotalArea = rows.findIndex(r => r && r[0] && String(r[0]).trim() === 'TOTAL AREA');
     if (idxTotalArea === -1) idxTotalArea = 15;
     const totRow = rows[idxTotalArea];
 
-    // Buscar primera fila con datos de transacciones/visitas
     let firstAreaRow = rows[6] || totRow;
     for (let i = 6; i < idxTotalArea; i++) {
       if (rows[i] && rows[i][colsArea.trxAct] !== null && rows[i][colsArea.visAct] !== null) {
@@ -1636,7 +1709,6 @@
       }
     }
 
-    // KPIs Globales
     const vtaAct = valNum(totRow[colsArea.vtaAct]), vtaAnt = valNum(totRow[colsArea.vtaAnt]);
     const vtaDiff = vtaAct - vtaAnt;
     const vtaPct = vtaAnt !== 0 ? (vtaDiff / vtaAnt) * 100 : 0;
@@ -1663,44 +1735,12 @@
     const convRelPct = convAnt !== 0 ? (convDiffPP / convAnt) * 100 : 0;
 
     const resumenRows = [
-      {
-        label: 'Venta Bruta (C/IVA)',
-        act: fmtCLP(vtaAct), ant: fmtCLP(vtaAnt),
-        diff: fmtSignedCLP(vtaDiff), pct: fmtPct(vtaPct),
-        rawDiff: vtaDiff, badge: vtaDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
-      },
-      {
-        label: 'Unidades Vendidas',
-        act: fmtNum(uniAct), ant: fmtNum(uniAnt),
-        diff: fmtSignedNum(uniDiff), pct: fmtPct(uniPct),
-        rawDiff: uniDiff, badge: uniDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
-      },
-      {
-        label: 'Stock Total (Unidades)',
-        act: fmtNum(stkAct), ant: fmtNum(stkAnt),
-        diff: fmtSignedNum(stkDiff), pct: fmtPct(stkPct),
-        rawDiff: stkDiff, badge: stkDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
-      },
-      {
-        label: 'Visitas',
-        act: fmtNum(visAct), ant: fmtNum(visAnt),
-        diff: fmtSignedNum(visDiff), pct: fmtPct(visPct),
-        rawDiff: visDiff, badge: visDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
-      },
-      {
-        label: 'Transacciones',
-        act: fmtNum(trxAct), ant: fmtNum(trxAnt),
-        diff: fmtSignedNum(trxDiff), pct: fmtPct(trxPct),
-        rawDiff: trxDiff, badge: trxDiff >= 0 ? 'POSITIVA' : 'NEGATIVA'
-      },
-      {
-        label: 'Conversión % (Trx / Visitas)',
-        act: convAct.toFixed(2).replace('.', ',') + '%',
-        ant: convAnt.toFixed(2).replace('.', ',') + '%',
-        diff: (convDiffPP > 0 ? '+' : '') + convDiffPP.toFixed(2).replace('.', ',') + ' pp',
-        pct: fmtPct(convRelPct),
-        rawDiff: convDiffPP, badge: convDiffPP >= 0 ? 'POSITIVA' : 'NEGATIVA'
-      }
+      { label: 'Venta Bruta (C/IVA)', act: fmtCLP(vtaAct), ant: fmtCLP(vtaAnt), diff: fmtSignedCLP(vtaDiff), pct: fmtPct(vtaPct), rawDiff: vtaDiff, badge: vtaDiff >= 0 ? 'POSITIVA' : 'NEGATIVA' },
+      { label: 'Unidades Vendidas', act: fmtNum(uniAct), ant: fmtNum(uniAnt), diff: fmtSignedNum(uniDiff), pct: fmtPct(uniPct), rawDiff: uniDiff, badge: uniDiff >= 0 ? 'POSITIVA' : 'NEGATIVA' },
+      { label: 'Stock Total (Unidades)', act: fmtNum(stkAct), ant: fmtNum(stkAnt), diff: fmtSignedNum(stkDiff), pct: fmtPct(stkPct), rawDiff: stkDiff, badge: stkDiff >= 0 ? 'POSITIVA' : 'NEGATIVA' },
+      { label: 'Visitas', act: fmtNum(visAct), ant: fmtNum(visAnt), diff: fmtSignedNum(visDiff), pct: fmtPct(visPct), rawDiff: visDiff, badge: visDiff >= 0 ? 'POSITIVA' : 'NEGATIVA' },
+      { label: 'Transacciones', act: fmtNum(trxAct), ant: fmtNum(trxAnt), diff: fmtSignedNum(trxDiff), pct: fmtPct(trxPct), rawDiff: trxDiff, badge: trxDiff >= 0 ? 'POSITIVA' : 'NEGATIVA' },
+      { label: 'Conversión % (Trx / Visitas)', act: convAct.toFixed(2).replace('.', ',') + '%', ant: convAnt.toFixed(2).replace('.', ',') + '%', diff: (convDiffPP > 0 ? '+' : '') + convDiffPP.toFixed(2).replace('.', ',') + ' pp', pct: fmtPct(convRelPct), rawDiff: convDiffPP, badge: convDiffPP >= 0 ? 'POSITIVA' : 'NEGATIVA' }
     ];
 
     document.getElementById('tblResumen').innerHTML = resumenRows.map(r => `
@@ -1714,7 +1754,7 @@
       </tr>
     `).join('');
 
-    // 2. Parsear Departamentos (excluyendo E-COMM, MISCELANEOS, OTROS NEGOCIOS y stock < 50)
+    // Parsear Departamentos (excluyendo E-COMM, MISCELANEOS, OTROS NEGOCIOS y stock < 50)
     let idxTotalDepto = rows.findIndex((r, i) => i > idxTotalArea && r && r[0] && String(r[0]).trim() === 'TOTAL DEPTO');
     if (idxTotalDepto === -1) idxTotalDepto = 64;
 
@@ -1743,33 +1783,10 @@
       deptos.push({ name, vAct, vAnt, vDiff, vPct, uAct, uAnt, uDiff, uPct, sAct, sAnt, sDiff, sPct });
     }
 
-    // Top 10 peores deptos (solo los que efectivamente cayeron: vDiff < 0)
-    const peoresDeptos = deptos
-      .filter(d => d.vDiff < 0)
-      .sort((a, b) => a.vDiff - b.vDiff)
-      .slice(0, 10);
-
-    if (peoresDeptos.length === 0) {
-      document.getElementById('tblPeoresDeptos').innerHTML = `<tr><td colspan="9" class="left empty-msg">Ningún departamento válido presentó caída en ventas respecto al año anterior.</td></tr>`;
-    } else {
-      document.getElementById('tblPeoresDeptos').innerHTML = peoresDeptos.map((d, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td class="left"><strong>${d.name}</strong></td>
-          <td>${fmtCLP(d.vAct)}</td>
-          <td>${fmtCLP(d.vAnt)}</td>
-          <td class="neg">${fmtSignedCLP(d.vDiff)}</td>
-          <td class="neg">${fmtPct(d.vPct)}</td>
-          <td>${fmtNum(d.sAct)}</td>
-          <td class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(d.sDiff)}</td>
-          <td class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(d.sPct)}</td>
-        </tr>
-      `).join('');
-    }
-
-    // 3. Parsear Depto-Linea (detectando sus propias columnas dinámicamente)
+    // Parsear Depto-Linea
     let idxStartLinea = rows.findIndex((r, i) => i > idxTotalDepto && r && r[0] && String(r[0]).includes('DEPTO-LINEA') && !String(r[0]).startsWith('Vista'));
     let idxEndLinea = rows.findIndex((r, i) => i > idxStartLinea && r && r[0] && String(r[0]).trim() === 'TOTAL EMPRESA');
+    if (idxEndLinea === -1) idxEndLinea = rows.length;
     const colsLinea = idxStartLinea !== -1
       ? detectarColumnasEvolutivo(rows, Math.max(0, idxStartLinea - 3), idxStartLinea + 2)
       : colsArea;
@@ -1777,37 +1794,38 @@
     const linesByDepto = {};
     let currentDepto = null;
 
-    for (let i = idxStartLinea + 1; i < idxEndLinea; i++) {
-      const r = rows[i];
-      if (!r || !r[0]) continue;
-      const name = String(r[0]).trim();
-      if (name.startsWith('TOTAL ')) {
-        currentDepto = null;
-        continue;
-      }
-      if (r[colsLinea.vtaAct] === null && r[colsLinea.vtaAnt] === null && r[colsLinea.uniAct] === null && r[colsLinea.uniAnt] === null && r[colsLinea.stkAct] === null && r[colsLinea.stkAnt] === null) {
-        currentDepto = name;
-        linesByDepto[currentDepto] = [];
-      } else if (currentDepto) {
-        const vAct = valNum(r[colsLinea.vtaAct]), vAnt = valNum(r[colsLinea.vtaAnt]);
-        const uAct = valNum(r[colsLinea.uniAct]), uAnt = valNum(r[colsLinea.uniAnt]);
-        const sAct = valNum(r[colsLinea.stkAct]), sAnt = valNum(r[colsLinea.stkAnt]);
-        const vDiff = vAct - vAnt;
-        const vPct = vAnt !== 0 ? (vDiff / vAnt) * 100 : (vAct > 0 ? 100 : (vAct < 0 ? -100 : 0));
-        const uDiff = uAct - uAnt;
-        const uPct = uAnt !== 0 ? (uDiff / uAnt) * 100 : (uAct > 0 ? 100 : (uAct < 0 ? -100 : 0));
-        const sDiff = sAct - sAnt;
-        const sPct = sAnt !== 0 ? (sDiff / sAnt) * 100 : (sAct > 0 ? 100 : (sAct < 0 ? -100 : 0));
+    if (idxStartLinea !== -1) {
+      for (let i = idxStartLinea + 1; i < idxEndLinea; i++) {
+        const r = rows[i];
+        if (!r || !r[0]) continue;
+        const name = String(r[0]).trim();
+        if (name.startsWith('TOTAL ')) {
+          currentDepto = null;
+          continue;
+        }
+        if (r[colsLinea.vtaAct] === null && r[colsLinea.vtaAnt] === null && r[colsLinea.uniAct] === null && r[colsLinea.uniAnt] === null && r[colsLinea.stkAct] === null && r[colsLinea.stkAnt] === null) {
+          currentDepto = name;
+          linesByDepto[currentDepto] = [];
+        } else if (currentDepto) {
+          const vAct = valNum(r[colsLinea.vtaAct]), vAnt = valNum(r[colsLinea.vtaAnt]);
+          const uAct = valNum(r[colsLinea.uniAct]), uAnt = valNum(r[colsLinea.uniAnt]);
+          const sAct = valNum(r[colsLinea.stkAct]), sAnt = valNum(r[colsLinea.stkAnt]);
+          const vDiff = vAct - vAnt;
+          const vPct = vAnt !== 0 ? (vDiff / vAnt) * 100 : (vAct > 0 ? 100 : (vAct < 0 ? -100 : 0));
+          const uDiff = uAct - uAnt;
+          const uPct = uAnt !== 0 ? (uDiff / uAnt) * 100 : (uAct > 0 ? 100 : (uAct < 0 ? -100 : 0));
+          const sDiff = sAct - sAnt;
+          const sPct = sAnt !== 0 ? (sDiff / sAnt) * 100 : (sAct > 0 ? 100 : (sAct < 0 ? -100 : 0));
 
-        linesByDepto[currentDepto].push({ linea: name, vAct, vAnt, vDiff, vPct, uAct, uAnt, uDiff, uPct, sAct, sAnt, sDiff, sPct });
+          linesByDepto[currentDepto].push({ linea: name, vAct, vAnt, vDiff, vPct, uAct, uAnt, uDiff, uPct, sAct, sAnt, sDiff, sPct });
+        }
       }
     }
 
-    // Umbrales de alerta dinámicos según Vista 5 o Vista 6
+    // Construir lista de Base (5) + Alertas Automáticas
     const montoAlerta = isVista6 ? -1000000 : -300000;
     const pctAlerta = -15;
-    const textoAlerta = isVista6 ? '(>15% o >$1.000.000)' : '(>15% o >$300.000)';
-
+    const textoAlerta = isVista6 ? '>15% o >$1.000.000' : '>15% o >$300.000';
     const baseNames = ['JUVENIL MUJER', 'JUVENIL HOMBRES', 'SPORT MUJER', 'CORSETERIA', 'LENCERIA'];
     const targetList = [];
 
@@ -1815,18 +1833,122 @@
       const found = deptos.find(d => d.name === bName);
       if (found) {
         const isAlert = (found.vDiff < montoAlerta) || (found.vDiff < 0 && found.vPct < pctAlerta);
-        targetList.push({ ...found, motivo: isAlert ? `Base + Alerta ${textoAlerta}` : 'Departamento Base', isAlert });
+        targetList.push({
+          ...found,
+          group: 'base',
+          motivo: isAlert ? `Base + Alerta (${textoAlerta})` : 'Departamento Base',
+          isAlert
+        });
       }
     });
 
-    deptos.forEach(d => {
-      if (!baseNames.includes(d.name)) {
+    deptos
+      .filter(d => !baseNames.includes(d.name))
+      .forEach(d => {
         const isAlert = (d.vDiff < montoAlerta) || (d.vDiff < 0 && d.vPct < pctAlerta);
         if (isAlert) {
-          targetList.push({ ...d, motivo: `Alerta Automática ${textoAlerta}`, isAlert: true });
+          targetList.push({
+            ...d,
+            group: 'alert',
+            motivo: `Alerta Automática (${textoAlerta})`,
+            isAlert: true
+          });
         }
-      }
+      });
+
+    // Ordenar alertas automáticas por mayor pérdida en $
+    const baseOnly = targetList.filter(t => t.group === 'base');
+    const alertsOnly = targetList.filter(t => t.group === 'alert').sort((a, b) => a.vDiff - b.vDiff);
+
+    evolutivoState = {
+      ...evolutivoState,
+      isVista6,
+      fechaTexto,
+      deptos,
+      linesByDepto,
+      targetList: [...baseOnly, ...alertsOnly],
+      allExpanded: false
+    };
+
+    // Poblar selector de departamentos (ordenado alfabéticamente)
+    const sel = document.getElementById('deptoSelector');
+    const sortedDeptos = [...deptos].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    sel.innerHTML = `<option value="">-- Seleccionar departamento (${sortedDeptos.length} disponibles) --</option>` +
+      sortedDeptos.map(d => {
+        const signIcon = d.vDiff >= 0 ? '▲' : '▼';
+        return `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)} (${signIcon} ${fmtSignedCLP(d.vDiff)} / ${fmtPct(d.vPct)})</option>`;
+      }).join('');
+    document.getElementById('btnAbrirDeptoSel').disabled = true;
+
+    document.getElementById('btnToggleAllCards').textContent = 'Expandir todos';
+
+    renderTopDeptosTable();
+    renderAlertCards();
+
+    document.getElementById('output').style.display = 'block';
+    document.getElementById('btnPdf').disabled = false;
+    document.getElementById('btnPrint').disabled = false;
+    document.getElementById('btnJpg').disabled = false;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Render Sección 2: Top Departamentos (Negativos o Positivos), cliqueables
+  function renderTopDeptosTable() {
+    const isNeg = evolutivoState.topMode === 'neg';
+    document.getElementById('tituloTopDeptos').textContent = isNeg
+      ? '2. Top 10 Departamentos Negativos (Caídas)'
+      : '2. Top 10 Departamentos Positivos (Crecimiento)';
+
+    const badgeEl = document.getElementById('badgeTopDeptos');
+    badgeEl.className = isNeg ? 'badge badge-alert' : 'badge badge-pos';
+    badgeEl.textContent = isNeg
+      ? 'Pincha un depto para ver líneas • Ordenado por mayor pérdida ($)'
+      : 'Pincha un depto para ver líneas • Ordenado por mayor ganancia ($)';
+
+    const list = isNeg
+      ? evolutivoState.deptos.filter(d => d.vDiff < 0).sort((a, b) => a.vDiff - b.vDiff).slice(0, 10)
+      : evolutivoState.deptos.filter(d => d.vDiff > 0).sort((a, b) => b.vDiff - a.vDiff).slice(0, 10);
+
+    const tbody = document.getElementById('tblTopDeptos');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="left empty-msg">Ningún departamento válido presentó ${isNeg ? 'caída' : 'crecimiento'} en ventas respecto al año anterior.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((d, idx) => `
+      <tr class="clickable-row" data-depto="${escapeHtml(d.name)}" title="Haz clic para ver el detalle de líneas de ${escapeHtml(d.name)}">
+        <td>${idx + 1}</td>
+        <td class="left"><strong>${escapeHtml(d.name)}</strong></td>
+        <td>${fmtCLP(d.vAct)}</td>
+        <td>${fmtCLP(d.vAnt)}</td>
+        <td class="${d.vDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(d.vDiff)}</td>
+        <td class="${d.vDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(d.vPct)}</td>
+        <td>${fmtNum(d.sAct)}</td>
+        <td class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(d.sDiff)}</td>
+        <td class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(d.sPct)}</td>
+        <td class="no-export" style="text-align:center;"><span class="row-action-pill">Ver líneas &#9656;</span></td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('tr.clickable-row').forEach(tr => {
+      tr.addEventListener('click', () => openDeptoModal(tr.dataset.depto));
     });
+  }
+
+  // Render Sección 3: 5 Departamentos Base + Alertas Automáticas en acordeones ordenados
+  function renderAlertCards() {
+    const container = document.getElementById('deptosDetalleContainer');
+    const { targetList, linesByDepto, isVista6, alertFilter, allExpanded } = evolutivoState;
+
+    const baseItems = targetList.filter(d => d.group === 'base');
+    const alertItems = targetList.filter(d => d.group === 'alert');
 
     const renderLineTable = (items, emptyText) => {
       if (items.length === 0) return `<div class="empty-msg">${emptyText}</div>`;
@@ -1841,7 +1963,6 @@
                 <th>Var. %</th>
                 <th>Unid. Vta</th>
                 <th>Dif. Un.</th>
-                <th>Var. Un. %</th>
                 <th>Stock</th>
                 <th>Dif. Stk</th>
                 <th>Var. Stk %</th>
@@ -1851,15 +1972,15 @@
               ${items.map(l => {
                 const isHighVol = !isVista6 && l.uAct > 50;
                 const alertTag = isHighVol ? `<span class="badge-repo">ALERTA &gt;50 UN.</span>` : '';
+                const diagTag = getDiagBadge(l);
                 return `
                   <tr>
-                    <td class="left"><strong>${l.linea}</strong>${alertTag}</td>
+                    <td class="left"><strong>${escapeHtml(l.linea)}</strong>${alertTag}${diagTag}</td>
                     <td>${fmtCLP(l.vAct)}</td>
                     <td class="${l.vDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(l.vDiff)}</td>
                     <td class="${l.vDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.vPct)}</td>
                     <td><strong>${fmtNum(l.uAct)}</strong></td>
                     <td class="${l.uDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(l.uDiff)}</td>
-                    <td class="${l.uDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.uPct)}</td>
                     <td>${fmtNum(l.sAct)}</td>
                     <td class="${l.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(l.sDiff)}</td>
                     <td class="${l.sDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.sPct)}</td>
@@ -1872,58 +1993,378 @@
       `;
     };
 
-    document.getElementById('deptosDetalleContainer').innerHTML = targetList.map(d => {
+    const buildCard = (d) => {
       const allLines = linesByDepto[d.name] || [];
       const peores5 = allLines.filter(l => l.vDiff < 0).sort((a, b) => a.vDiff - b.vDiff).slice(0, 5);
       const mejores5 = allLines.filter(l => l.vDiff > 0).sort((a, b) => b.vDiff - a.vDiff).slice(0, 5);
 
       let repoBanner = '';
+      let repoMiniTag = '';
       if (!isVista6) {
         const highVolLines = allLines.filter(l => l.uAct > 50).sort((a, b) => b.uAct - a.uAct);
         if (highVolLines.length > 0) {
-          const chips = highVolLines.map(l => `<span class="repo-chip">${l.linea}: ${fmtNum(l.uAct)} un. (${fmtSignedNum(l.uDiff)} vs ant. • Stk: ${fmtNum(l.sAct)})</span>`).join('');
-          repoBanner = `
-            <div class="repo-alert-box">
-              <strong>ALERTA REPOSICIÓN (&gt;50 un. vendidas hoy):</strong> ${chips}
-            </div>
-          `;
+          repoMiniTag = `<span class="badge-repo">REPO &gt;50 UN. (${highVolLines.length})</span>`;
+          const chips = highVolLines.map(l => `<span class="repo-chip">${escapeHtml(l.linea)}: ${fmtNum(l.uAct)} un. (${fmtSignedNum(l.uDiff)} vs ant. • Stk: ${fmtNum(l.sAct)})</span>`).join('');
+          repoBanner = `<div class="repo-alert-box"><strong>ALERTA REPOSICIÓN (&gt;50 un. vendidas hoy):</strong> ${chips}</div>`;
         }
       }
 
-      const unitsKpi = ` • Unid. Vendidas: <strong>${fmtNum(d.uAct)} un.</strong> (<span class="${d.uDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(d.uDiff)} / ${fmtPct(d.uPct)}</span>)`;
+      const cardClass = d.isAlert ? 'is-alert-card' : 'is-base-card';
+      const openClass = allExpanded ? 'open' : '';
 
       return `
-        <div class="depto-card">
-          <div class="depto-header">
-            <div>
-              <span class="depto-name">${d.name}</span>
-              <span class="badge ${d.isAlert ? 'badge-alert' : 'badge-base'}" style="margin-left:6px;">${d.motivo}</span>
+        <div class="depto-card ${cardClass} ${openClass}" data-card-depto="${escapeHtml(d.name)}">
+          <div class="depto-summary">
+            <div class="depto-title-block">
+              <span class="chevron no-export">&#9656;</span>
+              <span class="depto-name">${escapeHtml(d.name)}</span>
+              <span class="badge ${d.isAlert ? 'badge-alert' : 'badge-base'}">${d.motivo}</span>
+              ${repoMiniTag}
             </div>
-            <div class="depto-kpis">
-              Venta: <strong>${fmtCLP(d.vAct)}</strong> (<span class="${d.vDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(d.vDiff)} / ${fmtPct(d.vPct)}</span>)${unitsKpi} •
-              Stock: <strong>${fmtNum(d.sAct)} un.</strong> (<span class="${d.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(d.sDiff)} / ${fmtPct(d.sPct)}</span>)
+            <div class="depto-kpi-strip">
+              <div class="kpi-chip">
+                <span class="kpi-chip-lbl">Venta Act. / Dif.</span>
+                <span class="kpi-chip-val">${fmtCLP(d.vAct)} <span class="${d.vDiff >= 0 ? 'pos' : 'neg'}">(${fmtSignedCLP(d.vDiff)} / ${fmtPct(d.vPct)})</span></span>
+              </div>
+              <div class="kpi-chip">
+                <span class="kpi-chip-lbl">Unid. Vendidas</span>
+                <span class="kpi-chip-val">${fmtNum(d.uAct)} <span class="${d.uDiff >= 0 ? 'pos' : 'neg'}">(${fmtSignedNum(d.uDiff)})</span></span>
+              </div>
+              <div class="kpi-chip">
+                <span class="kpi-chip-lbl">Stock Actual</span>
+                <span class="kpi-chip-val">${fmtNum(d.sAct)} <span class="${d.sDiff >= 0 ? 'pos' : 'neg'}">(${fmtPct(d.sPct)})</span></span>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline no-export btn-open-full" data-depto="${escapeHtml(d.name)}" title="Ver todas las líneas en detalle">
+                Todas (${allLines.length})
+              </button>
             </div>
           </div>
-          ${repoBanner}
-          <div class="sub-grid">
-            <div class="sub-box">
-              <h4 class="bad">▼ Peores Líneas (Caídas)</h4>
-              ${renderLineTable(peores5, 'Sin líneas con caída en ventas.')}
-            </div>
-            <div class="sub-box">
-              <h4 class="good">▲ Mejores Líneas (Crecimiento)</h4>
-              ${renderLineTable(mejores5, 'Sin líneas con crecimiento en ventas.')}
+          <div class="depto-body">
+            ${repoBanner}
+            <div class="sub-grid">
+              <div class="sub-box">
+                <h4 class="bad">▼ Top 5 Peores Líneas (Caídas)</h4>
+                ${renderLineTable(peores5, 'Sin líneas con caída en ventas.')}
+              </div>
+              <div class="sub-box">
+                <h4 class="good">▲ Top 5 Mejores Líneas (Crecimiento)</h4>
+                ${renderLineTable(mejores5, 'Sin líneas con crecimiento en ventas.')}
+              </div>
             </div>
           </div>
         </div>
       `;
-    }).join('');
+    };
 
-    document.getElementById('output').style.display = 'block';
-    document.getElementById('btnPdf').disabled = false;
-    document.getElementById('btnPrint').disabled = false;
-    document.getElementById('btnJpg').disabled = false;
+    let html = '';
+    if (alertFilter === 'all' || alertFilter === 'base') {
+      html += `
+        <div class="dept-group-header dept-group-base">
+          <span>Departamentos Base de Seguimiento (${baseItems.length})</span>
+          <span style="font-size:0.76rem; font-weight:600;">Haz clic en cualquier tarjeta para desplegar sus líneas</span>
+        </div>
+      `;
+      html += baseItems.length
+        ? baseItems.map(buildCard).join('')
+        : '<div class="empty-msg">No se encontraron departamentos base válidos en esta hoja.</div>';
+    }
+
+    if (alertFilter === 'all' || alertFilter === 'alerts') {
+      const alertListToShow = alertFilter === 'alerts'
+        ? targetList.filter(d => d.isAlert).sort((a, b) => a.vDiff - b.vDiff)
+        : alertItems;
+
+      html += `
+        <div class="dept-group-header dept-group-alert">
+          <span>Alertas Automáticas de Caída (${alertListToShow.length})</span>
+          <span style="font-size:0.76rem; font-weight:600;">Ordenado por mayor impacto negativo ($)</span>
+        </div>
+      `;
+      html += alertListToShow.length
+        ? alertListToShow.map(buildCard).join('')
+        : '<div class="empty-msg">Ningún departamento adicional activó alerta de caída en este período.</div>';
+    }
+
+    container.innerHTML = html;
+
+    // Eventos de acordeón y botón "Todas las líneas"
+    container.querySelectorAll('.depto-summary').forEach(summaryEl => {
+      summaryEl.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-open-full')) return;
+        summaryEl.parentElement.classList.toggle('open');
+      });
+    });
+
+    container.querySelectorAll('.btn-open-full').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDeptoModal(btn.dataset.depto);
+      });
+    });
   }
+
+  // --- Eventos controles Sección 2, Sección 3 y Explorador ---
+  document.querySelectorAll('[data-topmode]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('[data-topmode]').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      evolutivoState.topMode = this.dataset.topmode;
+      renderTopDeptosTable();
+    });
+  });
+
+  document.querySelectorAll('[data-alertfilter]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('[data-alertfilter]').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      evolutivoState.alertFilter = this.dataset.alertfilter;
+      renderAlertCards();
+    });
+  });
+
+  document.getElementById('btnToggleAllCards').addEventListener('click', function() {
+    evolutivoState.allExpanded = !evolutivoState.allExpanded;
+    this.textContent = evolutivoState.allExpanded ? 'Contraer todos' : 'Expandir todos';
+    document.querySelectorAll('#deptosDetalleContainer .depto-card').forEach(card => {
+      card.classList.toggle('open', evolutivoState.allExpanded);
+    });
+  });
+
+  const deptoSelector = document.getElementById('deptoSelector');
+  const btnAbrirDeptoSel = document.getElementById('btnAbrirDeptoSel');
+
+  deptoSelector.addEventListener('change', () => {
+    btnAbrirDeptoSel.disabled = !deptoSelector.value;
+    if (deptoSelector.value) openDeptoModal(deptoSelector.value);
+  });
+  btnAbrirDeptoSel.addEventListener('click', () => {
+    if (deptoSelector.value) openDeptoModal(deptoSelector.value);
+  });
+
+  // --- Modal Detalle Completo de Departamento ---
+  function openDeptoModal(deptoName) {
+    const depto = evolutivoState.deptos.find(d => d.name === deptoName);
+    if (!depto) return;
+
+    modalState = {
+      deptoName,
+      filter: 'all',
+      search: '',
+      sortKey: 'vDiff',
+      sortAsc: true
+    };
+
+    document.getElementById('modalLineSearch').value = '';
+    document.querySelectorAll('[data-linefilter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.linefilter === 'all');
+    });
+
+    const vistaLabel = evolutivoState.isVista6 ? 'Vista 6 (Acumulado Mes)' : 'Vista 5 (Día a Día)';
+    document.getElementById('modalDeptoTitle').textContent = depto.name;
+    document.getElementById('modalDeptoSubtitle').textContent = `${vistaLabel} • ${evolutivoState.fechaTexto}`;
+
+    document.getElementById('modalKpiGrid').innerHTML = `
+      <div class="modal-kpi-card">
+        <div class="lbl">Venta Actual vs. Ant.</div>
+        <div class="val">${fmtCLP(depto.vAct)}</div>
+        <div class="sub muted">Ant.: ${fmtCLP(depto.vAnt)}</div>
+      </div>
+      <div class="modal-kpi-card">
+        <div class="lbl">Diferencia Venta ($) / %</div>
+        <div class="val ${depto.vDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(depto.vDiff)}</div>
+        <div class="sub ${depto.vDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(depto.vPct)} vs. año anterior</div>
+      </div>
+      <div class="modal-kpi-card">
+        <div class="lbl">Unidades Vendidas</div>
+        <div class="val">${fmtNum(depto.uAct)} un.</div>
+        <div class="sub ${depto.uDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(depto.uDiff)} un. (${fmtPct(depto.uPct)})</div>
+      </div>
+      <div class="modal-kpi-card">
+        <div class="lbl">Stock Actual</div>
+        <div class="val">${fmtNum(depto.sAct)} un.</div>
+        <div class="sub ${depto.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(depto.sDiff)} un. (${fmtPct(depto.sPct)})</div>
+      </div>
+    `;
+
+    // Banner reposición en Vista 5 si aplica
+    const allLines = evolutivoState.linesByDepto[deptoName] || [];
+    const repoEl = document.getElementById('modalRepoBanner');
+    if (!evolutivoState.isVista6) {
+      const highVol = allLines.filter(l => l.uAct > 50).sort((a, b) => b.uAct - a.uAct);
+      if (highVol.length > 0) {
+        const chips = highVol.map(l => `<span class="repo-chip">${escapeHtml(l.linea)}: ${fmtNum(l.uAct)} un. (Stk: ${fmtNum(l.sAct)})</span>`).join('');
+        repoEl.innerHTML = `<div class="repo-alert-box"><strong>ALERTA REPOSICIÓN (&gt;50 un. vendidas hoy):</strong> ${chips}</div>`;
+      } else {
+        repoEl.innerHTML = '';
+      }
+    } else {
+      repoEl.innerHTML = '';
+    }
+
+    renderModalLinesTable();
+    document.getElementById('deptoModalBackdrop').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDeptoModal() {
+    document.getElementById('deptoModalBackdrop').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  function renderModalLinesTable() {
+    const allLines = evolutivoState.linesByDepto[modalState.deptoName] || [];
+    let filtered = [...allLines];
+
+    if (modalState.filter === 'neg') filtered = filtered.filter(l => l.vDiff < 0);
+    if (modalState.filter === 'pos') filtered = filtered.filter(l => l.vDiff > 0);
+    if (modalState.search.trim()) {
+      const q = modalState.search.trim().toLowerCase();
+      filtered = filtered.filter(l => l.linea.toLowerCase().includes(q));
+    }
+
+    const { sortKey, sortAsc } = modalState;
+    filtered.sort((a, b) => {
+      if (sortKey === 'linea') {
+        return sortAsc ? a.linea.localeCompare(b.linea, 'es') : b.linea.localeCompare(a.linea, 'es');
+      }
+      return sortAsc ? (a[sortKey] - b[sortKey]) : (b[sortKey] - a[sortKey]);
+    });
+
+    document.querySelectorAll('#deptoModalBackdrop th.sortable').forEach(th => {
+      th.classList.toggle('sort-active', th.dataset.sort === sortKey);
+    });
+
+    const tbody = document.getElementById('modalLinesBody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="left empty-msg">No se encontraron líneas con el filtro actual.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(l => {
+      const isHighVol = !evolutivoState.isVista6 && l.uAct > 50;
+      const alertTag = isHighVol ? `<span class="badge-repo">ALERTA &gt;50 UN.</span>` : '';
+      const diagTag = getDiagBadge(l);
+      return `
+        <tr>
+          <td class="left"><strong>${escapeHtml(l.linea)}</strong>${alertTag}${diagTag}</td>
+          <td>${fmtCLP(l.vAct)}</td>
+          <td>${fmtCLP(l.vAnt)}</td>
+          <td class="${l.vDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedCLP(l.vDiff)}</td>
+          <td class="${l.vDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.vPct)}</td>
+          <td><strong>${fmtNum(l.uAct)}</strong></td>
+          <td class="${l.uDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(l.uDiff)}</td>
+          <td>${fmtNum(l.sAct)}</td>
+          <td class="${l.sDiff >= 0 ? 'pos' : 'neg'}">${fmtSignedNum(l.sDiff)}</td>
+          <td class="${l.sDiff >= 0 ? 'pos' : 'neg'}">${fmtPct(l.sPct)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('btnCloseModal').addEventListener('click', closeDeptoModal);
+  document.getElementById('deptoModalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'deptoModalBackdrop') closeDeptoModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDeptoModal();
+  });
+
+  document.querySelectorAll('[data-linefilter]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('[data-linefilter]').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      modalState.filter = this.dataset.linefilter;
+      renderModalLinesTable();
+    });
+  });
+
+  document.getElementById('modalLineSearch').addEventListener('input', function() {
+    modalState.search = this.value;
+    renderModalLinesTable();
+  });
+
+  document.querySelectorAll('#deptoModalBackdrop th.sortable').forEach(th => {
+    th.addEventListener('click', function() {
+      const key = this.dataset.sort;
+      if (modalState.sortKey === key) {
+        modalState.sortAsc = !modalState.sortAsc;
+      } else {
+        modalState.sortKey = key;
+        modalState.sortAsc = (key === 'linea' || key === 'vDiff' || key === 'vPct');
+      }
+      renderModalLinesTable();
+    });
+  });
+
+  // Compartir JPG de un solo Departamento desde el modal
+  document.getElementById('btnModalJpg').addEventListener('click', function() {
+    const btn = this;
+    const exportEl = document.getElementById('modalExportArea');
+    const deptoSafe = (modalState.deptoName || 'Depto').replace(/[^a-zA-Z0-9]/g, '_');
+    const fileName = `Detalle_${deptoSafe}_${vistaActual.toUpperCase()}.jpg`;
+
+    // Crear contenedor temporal limpio con título para que la imagen salga con encabezado
+    const wrapper = document.createElement('div');
+    wrapper.style.padding = '16px';
+    wrapper.style.background = '#ffffff';
+    wrapper.style.width = '1020px';
+    wrapper.style.position = 'fixed';
+    wrapper.style.left = '-9999px';
+    wrapper.style.top = '0';
+    wrapper.className = 'pdf-mode';
+
+    const headerClone = document.createElement('div');
+    headerClone.style.cssText = 'background:#1e293b; color:#fff; padding:12px 16px; border-radius:10px; margin-bottom:12px;';
+    headerClone.innerHTML = `<div style="font-size:16px; font-weight:800;">${escapeHtml(modalState.deptoName)}</div><div style="font-size:11px; color:#cbd5e1; margin-top:2px;">${escapeHtml(document.getElementById('modalDeptoSubtitle').textContent)}</div>`;
+
+    const bodyClone = exportEl.cloneNode(true);
+    bodyClone.style.overflow = 'visible';
+    bodyClone.style.maxHeight = 'none';
+    bodyClone.querySelectorAll('.no-export').forEach(el => el.remove());
+
+    wrapper.appendChild(headerClone);
+    wrapper.appendChild(bodyClone);
+    document.body.appendChild(wrapper);
+
+    btn.disabled = true;
+    const origTxt = btn.textContent;
+    btn.textContent = 'Generando JPG...';
+
+    html2pdf().set({
+      margin: 4,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' }
+    }).from(wrapper).toCanvas().get('canvas').then((canvas) => {
+      document.body.removeChild(wrapper);
+      btn.disabled = false;
+      btn.textContent = origTxt;
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: `Detalle ${modalState.deptoName}` });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/jpeg', 0.95);
+    }).catch(() => {
+      if (wrapper.parentNode) document.body.removeChild(wrapper);
+      btn.disabled = false;
+      btn.textContent = origTxt;
+    });
+  });
 
   // Imprimir directo desde navegador
   document.getElementById('btnPrint').addEventListener('click', function() {
@@ -1936,15 +2377,13 @@
   });
 
   window.addEventListener('beforeprint', function() {
-    if (vistaActual === 'vintegral') {
-      document.body.classList.add('printing-vintegral');
-    }
+    if (vistaActual === 'vintegral') document.body.classList.add('printing-vintegral');
   });
   window.addEventListener('afterprint', function() {
     document.body.classList.remove('printing-vintegral');
   });
 
-  // Generar JPG de alta calidad para compartir por WhatsApp
+  // Generar JPG reporte general
   document.getElementById('btnJpg').addEventListener('click', function() {
     const element = document.getElementById('reportArea');
     const isVintegral = vistaActual === 'vintegral';
@@ -1959,27 +2398,22 @@
     const fileName = `Reporte_${etiquetaVista}_${fecha || 'Cauquenes'}.jpg`;
 
     html2pdf().set({
-      margin:      [4, 5, 4, 5],
-      image:       { type: 'jpeg', quality: 0.96 },
+      margin: [4, 5, 4, 5],
+      image: { type: 'jpeg', quality: 0.96 },
       html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' }
     }).from(element).toCanvas().get('canvas').then((canvas) => {
       element.classList.remove('pdf-mode', 'pdf-vintegral');
       canvas.toBlob(async (blob) => {
         if (!blob) return;
         const file = new File([blob], fileName, { type: 'image/jpeg' });
-
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
-            await navigator.share({
-              files: [file],
-              title: `Reporte ${etiquetaVista} - Cauquenes`
-            });
+            await navigator.share({ files: [file], title: `Reporte ${etiquetaVista} - Cauquenes` });
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
           }
         }
-
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1992,7 +2426,7 @@
     });
   });
 
-  // Descargar PDF ajustado a 1 hoja carta horizontal exacta en Vintegral y optimizado en Vistas 5/6
+  // Descargar PDF
   document.getElementById('btnPdf').addEventListener('click', async function() {
     const btn = this;
     const element = document.getElementById('reportArea');
@@ -2017,8 +2451,8 @@
 
       if (isVintegral && jsPDFCtor) {
         const canvas = await html2pdf().set({
-          margin:      0,
-          image:       { type: 'jpeg', quality: 0.98 },
+          margin: 0,
+          image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' }
         }).from(element).toCanvas().get('canvas');
 
@@ -2041,12 +2475,12 @@
         pdf.save(fileName);
       } else {
         await html2pdf().set({
-          margin:      [6, 6, 6, 6],
-          filename:    fileName,
-          image:       { type: 'jpeg', quality: 0.98 },
+          margin: [6, 6, 6, 6],
+          filename: fileName,
+          image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
-          jsPDF:       { unit: 'mm', format: 'letter', orientation: 'landscape' },
-          pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
+          jsPDF: { unit: 'mm', format: 'letter', orientation: 'landscape' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
         }).from(element).save();
       }
     } catch (err) {

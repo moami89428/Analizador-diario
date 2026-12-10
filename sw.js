@@ -1,8 +1,8 @@
-const CACHE_NAME = 'retail-share-cache-v1';
+const CACHE_NAME = 'retail-share-cache-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html']))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']))
   );
   self.skipWaiting();
 });
@@ -40,9 +40,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Estrategia primero red con respaldo en caché para asegurar actualizaciones al subir a GitHub
   if (event.request.method === 'GET' && (url.pathname.endsWith('index.html') || url.pathname.endsWith('/'))) {
     event.respondWith(
-      caches.match('./index.html').then((cached) => cached || fetch(event.request))
+      fetch(event.request)
+        .then((networkRes) => {
+          const clone = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          return networkRes;
+        })
+        .catch(() => caches.match('./index.html'))
     );
   }
 });
